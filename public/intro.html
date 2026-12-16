@@ -57,6 +57,28 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 .card-media{position:absolute;overflow:hidden;opacity:0;pointer-events:none;isolation:isolate}
 .card-video{position:absolute;left:0;top:0;width:100%;height:100%;display:block;object-fit:cover;background:transparent}
 #cardVideo2{opacity:0}
+/* 로그인 카드: 체크를 모두 마치면 화면 정가운데에 나타난다(1920 기준 크기를 화면 폭에 맞춰 zoom) */
+.login{position:fixed;inset:0;z-index:6;display:flex;align-items:flex-start;justify-content:center;box-sizing:border-box;pointer-events:none;visibility:hidden;opacity:0}
+.login-card{box-sizing:border-box;width:448px;padding:24px;border-radius:28px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.2);
+  box-shadow:0 24px 70px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.28);backdrop-filter:blur(64px);-webkit-backdrop-filter:blur(64px);
+  color:#f1f5f9;pointer-events:auto;font-family:ui-sans-serif,system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;will-change:transform}
+.login form{display:flex;flex-direction:column;gap:12px;margin:0}
+.lg-field{position:relative;display:block}
+.lg-field input{box-sizing:border-box;display:block;width:100%;margin:0;border-radius:16px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.85);
+  padding:10px 16px 10px 44px;font:inherit;font-size:14px;line-height:20px;color:#A8A8A8;outline:none;transition:border-color .15s,background-color .15s;-webkit-appearance:none;appearance:none}
+.lg-field input.pw{padding-right:48px}
+.lg-field input::placeholder{color:#A8A8A8;opacity:1}
+.lg-field input:focus{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.85)}
+.lg-ico{position:absolute;left:16px;top:50%;width:16px;height:16px;transform:translateY(-50%);color:#A8A8A8;pointer-events:none}
+.lg-eye{position:absolute;right:16px;top:50%;transform:translateY(-50%);margin:0;padding:0;border:0;background:none;color:#A8A8A8;line-height:0;cursor:pointer}
+.lg-eye svg{width:16px;height:16px}
+.lg-err{border-radius:16px;border:1px solid rgba(251,113,133,.4);background:rgba(244,63,94,.15);padding:12px 16px;font-size:14px;line-height:20px;color:#ffe4e6}
+.lg-err[hidden]{display:none}
+.lg-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.lg-btn{position:relative;overflow:hidden;box-sizing:border-box;width:100%;margin:0;border-radius:16px;border:1px solid rgba(123,165,146,.7);background:#fff;
+  padding:10px 12px;font:inherit;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;transition:background-color .15s}
+.lg-go{color:#484848;box-shadow:0 18px 55px rgba(15,23,42,.12)}
+.lg-google{display:inline-flex;align-items:center;justify-content:center;color:#020617;box-shadow:0 18px 55px rgba(15,23,42,.10)}
 </style>
 </head>
 <body>
@@ -83,6 +105,25 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 <div class="veil" id="veil" aria-hidden="true"></div>
 <div class="card" id="card"><div class="card-glass" id="cardGlass"></div><div class="card-scroll" id="cardScroll" tabindex="0" aria-label="Sleep Fortune 이용 약관"></div><div class="card-thumb" id="cardThumb"></div><div class="card-media" id="cardMedia" aria-hidden="true"><video class="card-video" id="cardVideo" src="video/01.mp4" muted playsinline preload="auto"></video><video class="card-video" id="cardVideo2" muted playsinline preload="auto"></video></div></div>
 <div class="title3" id="title3" role="img" aria-label="Sleep Fortune — A place where your sleep turns into tomorrow’s fortune."></div>
+<div class="login" id="login" aria-hidden="true"><div class="login-card" id="loginCard">
+  <form id="loginForm" novalidate>
+    <label class="lg-field"><svg class="lg-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+      <input type="email" id="lgEmail" placeholder="you@example.com" autocomplete="email" aria-label="Email"></label>
+    <label class="lg-field"><svg class="lg-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <input type="password" class="pw" id="lgPw" placeholder="••••••••" autocomplete="current-password" aria-label="Password">
+      <button type="button" class="lg-eye" id="lgEye" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></button></label>
+    <div class="lg-err" id="lgErr" role="alert" hidden></div>
+    <div class="lg-btns">
+      <button type="submit" class="lg-btn lg-go">Go</button>
+      <button type="button" class="lg-btn lg-google" id="lgGoogle" aria-label="Google login"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+        <path fill="#EA4335" d="M24 9.5c3.35 0 6.36 1.15 8.72 3.41l6.49-6.49C35.24 2.840 29.94.5 24 .5 14.62.5 6.51 5.88 2.56 13.72l7.55 5.86C12.1 13.54 17.6 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.5 24.5c0-1.64-.15-3.21-.42-4.73H24v8.95h12.63c-.54 2.9-2.2 5.36-4.69 7.01l7.22 5.61c4.22-3.9 6.34-9.64 6.34-16.84z"/>
+        <path fill="#FBBC05" d="M10.11 28.58c-.5-1.48-.79-3.05-.79-4.58 0-1.53.29-3.1.79-4.58l-7.55-5.86C.92 16.73 0 20.25 0 24c0 3.75.92 7.27 2.56 10.44l7.55-5.86z"/>
+        <path fill="#34A853" d="M24 47.5c5.94 0 11.24-1.97 14.99-5.36l-7.22-5.61c-2.02 1.36-4.61 2.16-7.77 2.16-6.4 0-11.9-4.04-13.89-10.08l-7.55 5.86C6.51 42.12 14.62 47.5 24 47.5z"/>
+        <path fill="none" d="M0 0h48v48H0z"/></svg></button>
+    </div>
+  </form>
+</div></div>
 <script>
 (function(){
 "use strict";
@@ -539,15 +580,17 @@ function trackFocus(v){
 // 재생 목록: 01 → 02 → 03 → 01 … 끝나기 XF초 전부터 다음 영상이 위에서 서서히 겹쳐 나타난다(두 장을 번갈아 씀).
 // 아래 영상은 끝까지 불투명하게 두어 흰 패널이 비치지 않게 한다
 var PLAYLIST=["video/01.mp4","video/02.mp4","video/03.mp4"],XF=1.0;
-var vids=[cardVideo,cardVideo2],vCur=0,vIdx=0,vXfading=false,vStarted=false;
+var vids=[cardVideo,cardVideo2],vCur=0,vIdx=0,vXfading=false,vStarted=false,vStopped=false;
+function videoStop(){if(vStopped)return;vStopped=true;vids.forEach(function(v){v.pause();});}
 vids.forEach(trackFocus);
 function vLoad(v,i){v.setAttribute("src",PLAYLIST[i%PLAYLIST.length]);v.load();applyFocus(v,0);}
 vLoad(vids[1],1);
 function vPlay(v){var pp=v.play();if(pp&&pp.catch)pp.catch(function(){});}
 function videoStart(){
-  if(vStarted)return;vStarted=true;
+  if(vStarted||vStopped)return;vStarted=true;
   vPlay(vids[0]);
   (function tick(){
+    if(vStopped)return;
     var a=vids[vCur],b=vids[1-vCur],d=a.duration;
     if(d&&isFinite(d)){
       var left=d-a.currentTime;
@@ -624,6 +667,7 @@ function setupChecks(svg){
   function toggle(it){
     if(it===all){var on=!isOn(all);set(all,on);items.forEach(function(x){set(x,on);});}
     else{set(it,!isOn(it));if(all)set(all,items.every(isOn));}
+    checksChanged(items.length>0&&items.every(isOn));
   }
 }
 // 회색 막대를 스크롤 위치에 맞춘다. 길이 = 보이는 비율, 위치 = 스크롤한 비율
@@ -638,12 +682,106 @@ function placeThumb(){
   st.display=cardH>vh?"block":"none";
 }
 var INFO_AT=TEXT_AT+1.9+2.0;   // 타이틀·아래 로고가 다 나타나고 2초 뒤
+// ── 체크를 모두 마친 뒤: 카드·블러 막이 사라지고, 위 로고가 사라지며 타이틀이 위로 올라가 살짝 작아지고, 가운데에 로그인 카드 ──
+var OUT_HOLD=500;              // 마지막 체크가 흰색으로 바뀌는 걸 보여 주고 시작(ms). 그사이 체크를 풀면 취소
+var OUT_END=2.4;
+var TITLE_OUT={y:262,k:0.8,cy:-70};   // 타이틀 글자 덩어리 중심을 화면 위에서 y(1920 기준)로, k배로. cy = 글자 중심이 타이틀 상자 중심보다 위인 거리
+var outStart=-1,outTimer=0,FIX_O=new URLSearchParams(location.search).get("o");
+var login=document.getElementById("login"),loginCard=document.getElementById("loginCard");
+// ── 로그인 동작(보내 준 컴포넌트와 같게) ──
+var LOGIN_STORAGE_KEY="isLoggedIn";
+var GOOGLE_CLIENT_ID="";        // 구글 로그인을 쓰려면 OAuth 클라이언트 ID를 넣는다(비어 있으면 안내 문구만 뜬다)
+var LOGIN_NEXT="/demo";         // 로그인 뒤 이동할 곳
+var lgForm=document.getElementById("loginForm"),lgEmail=document.getElementById("lgEmail"),lgPw=document.getElementById("lgPw"),
+    lgEye=document.getElementById("lgEye"),lgErr=document.getElementById("lgErr"),lgGoogle=document.getElementById("lgGoogle"),googleReady=false;
+function lgError(msg){lgErr.textContent=msg||"";lgErr.hidden=!msg;placeLogin();}
+// 카드는 기본 높이(안내 문구 없을 때) 기준으로 정가운데에 둔다. 문구가 뜨면 아래로만 늘어나 카드가 들썩이지 않게
+function placeLogin(){
+  var shown=!lgErr.hidden;if(shown)lgErr.hidden=true;
+  var h=loginCard.getBoundingClientRect().height;
+  if(shown)lgErr.hidden=false;
+  login.style.paddingTop=Math.max(0,(window.innerHeight-h)/2).toFixed(2)+"px";
+}
+lgForm.addEventListener("submit",function(ev){
+  ev.preventDefault();lgError("");
+  if(!lgEmail.value.trim()||!lgPw.value.trim()){lgError("Please enter your email and password.");return;}
+  try{localStorage.setItem(LOGIN_STORAGE_KEY,"true");}catch(e){}
+  location.href=LOGIN_NEXT;
+});
+lgEye.addEventListener("click",function(){
+  var show=lgPw.type==="password";lgPw.type=show?"text":"password";
+  lgEye.setAttribute("aria-label",show?"Hide password":"Show password");
+});
+lgGoogle.addEventListener("click",function(){
+  lgError("");
+  if(!GOOGLE_CLIENT_ID){lgError("Google sign-in is not configured.");return;}
+  var oauth=window.google&&window.google.accounts&&window.google.accounts.oauth2;
+  if(!googleReady||!oauth){lgError("Google sign-in is still loading. Please try again.");return;}
+  oauth.initTokenClient({client_id:GOOGLE_CLIENT_ID,scope:"openid email profile",prompt:"select_account",
+    callback:function(tok){
+      if(!tok||tok.error||!tok.access_token){lgError("Google sign-in failed. Please try again.");return;}
+      fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+tok.access_token}})
+        .then(function(r){if(!r.ok)throw new Error("verify");return r.json();})
+        .then(function(pf){
+          if(!pf||!pf.sub){lgError("Invalid Google account response.");return;}
+          try{localStorage.setItem(LOGIN_STORAGE_KEY,"true");
+            localStorage.setItem("googleAuthProfile",JSON.stringify({sub:pf.sub,email:pf.email||"",name:pf.name||"",picture:pf.picture||""}));}catch(e){}
+          location.href=LOGIN_NEXT;
+        })
+        .catch(function(e){lgError(e&&e.message==="verify"?"Google account verification failed.":"Google sign-in failed. Please try again.");});
+    }}).requestAccessToken();
+});
+// 로그인 카드가 나타날 때 구글 스크립트를 불러 둔다(클라이언트 ID가 있을 때만)
+function loginReady(){
+  if(!GOOGLE_CLIENT_ID||document.getElementById("gsi"))return;
+  var sc=document.createElement("script");sc.id="gsi";sc.src="https://accounts.google.com/gsi/client";sc.async=true;
+  sc.onload=function(){googleReady=true;};sc.onerror=function(){lgError("Unable to load Google sign-in script.");};
+  document.head.appendChild(sc);
+}
+function outT(){if(FIX_O!==null)return parseFloat(FIX_O);return outStart<0?-1:(performance.now()-outStart)/1000;}
+function outro(){
+  var u=outT();
+  if(u<0)return {c:0,l:0,v:0,t:0,g:0,u:u};
+  return {u:u,
+    c:easeIO(u/0.8),             // 카드: 0 ~ 0.8초
+    l:easeIO((u-0.2)/0.9),       // 위 로고: 0.2 ~ 1.1초
+    v:easeIO((u-0.3)/1.1),       // 블러 막: 0.3 ~ 1.4초
+    t:easeIO((u-0.6)/1.4),       // 타이틀 올라감·작아짐: 0.6 ~ 2.0초
+    g:easeOut((u-1.5)/0.8)};     // 로그인 카드: 1.5 ~ 2.3초(오른쪽에서 12px 미끄러지며)
+}
+function checksChanged(done){
+  clearTimeout(outTimer);
+  if(done&&outStart<0&&FIX_O===null)outTimer=setTimeout(startOutro,OUT_HOLD);
+}
+function startOutro(){
+  if(outStart>=0)return;
+  outStart=performance.now();
+  card.style.pointerEvents="none";cardScroll.style.pointerEvents="none";   // 사라지는 카드는 더 누를 수 없게
+  (function f(){var sc=S();infoAt(riseT,sc);applyOutro(sc);if(outT()<OUT_END)requestAnimationFrame(f);})();
+}
+// 위 로고·타이틀·로그인 카드(블러 막·카드는 infoAt에서 함께 줄인다)
+function applyOutro(sc){
+  var O=outro();
+  topcv.style.opacity=(1-O.l).toFixed(4);
+  if(O.u<0){title3.style.transform="";login.style.visibility="hidden";return;}
+  // 글자 덩어리 중심을 기준으로 줄이고 올린다
+  var hBox=449*sc,cNow=window.innerHeight/2+TEXT_DY*sc+TITLE_OUT.cy*sc,cTo=TITLE_OUT.y*sc;
+  var k=1+(TITLE_OUT.k-1)*O.t,dy=(cTo-cNow)*O.t;
+  title3.style.transformOrigin="50% "+((hBox/2+TITLE_OUT.cy*sc)/hBox*100).toFixed(3)+"%";
+  title3.style.transform=O.t>0?"translate(-50%,-50%) translateY("+dy.toFixed(2)+"px) scale("+k.toFixed(5)+")":"";
+  // 로그인 카드: 1920 기준 크기를 화면 폭에 맞춘다
+  loginCard.style.zoom=sc;placeLogin();
+  login.style.visibility=O.g>0?"visible":"hidden";login.style.opacity=O.g.toFixed(4);
+  loginCard.style.transform=O.g>=1?"none":"translateX("+((1-O.g)*12).toFixed(2)+"px)";
+  if(O.g>0&&!login.dataset.shown){login.dataset.shown="1";login.removeAttribute("aria-hidden");loginReady();}
+}
 function easeIO(v){v=clamp01(v);return 0.5-0.5*Math.cos(Math.PI*v);}     // 사인 곡선: 시작·끝 모두 부드럽게
 function easeOut(v){v=clamp01(v);return 1-Math.pow(1-v,4);}               // 빠르게 시작해 길게 가라앉음
 function infoAt(e,sc){
   // 블러 막이 먼저 천천히 깔리고, 0.8초 뒤 카드가 겹쳐 나타난다.
   // 투명도는 시작·끝이 모두 부드러운 곡선, 움직임(올라옴·커짐)은 처음에 움직이다 길게 멈추듯 가라앉는 곡선
-  var v=easeIO((e-INFO_AT)/1.8),tc=(e-INFO_AT-0.8),c=easeIO(tc/1.4),mv=easeOut(tc/2.0);
+  var O=outro();
+  var v=easeIO((e-INFO_AT)/1.8)*(1-O.v),tc=(e-INFO_AT-0.8),c=easeIO(tc/1.4)*(1-O.c),mv=easeOut(tc/2.0);
   // 블러 막: 반투명하게 겹치지 않고(겹치면 또렷한 것과 흐린 것이 이중으로 보임) 흐림 세기와 어두운 막 자체를 0에서 키운다
   var bv=(30*sc*v).toFixed(2);
   veil.style.opacity=v>0?1:0;veil.style.backdropFilter=veil.style.webkitBackdropFilter=v>0?"blur("+bv+"px)":"none";
@@ -653,6 +791,11 @@ function infoAt(e,sc){
   card.style.transformOrigin=cx+"px "+cy+"px";
   // 다 자리 잡으면 변형을 없애 글자가 원래 해상도로 또렷하게 다시 그려지게 한다
   card.style.transform=mv>=1?"none":"translate3d(0,"+dy.toFixed(3)+"px,0) scale("+k.toFixed(5)+")";
+  if(O.c>0){   // 사라질 때: 살짝 작아지며 흐려진다. 다 사라지면 빼 두고 영상도 멈춘다
+    card.style.transform="scale("+(1-0.025*O.c).toFixed(5)+")";
+    card.style.display=O.c>=1?"none":"";
+    if(O.c>=1)videoStop();
+  }
   var g=cardGlass.style,bg=(25*sc*c).toFixed(2);   // 카드 유리 흐림도 세기를 키우며 나타난다
   g.left=(cx-578*sc)+"px";g.top=(cy-375*sc)+"px";g.width=1156*sc+"px";g.height=750*sc+"px";g.borderRadius=40*sc+"px";
   g.opacity=c>0?1:0;g.backdropFilter=g.webkitBackdropFilter=c>0?"blur("+bg+"px)":"none";
@@ -696,6 +839,7 @@ function riseAt(e){
   if(C.mir){var k=MIRROR.w*ms/C.mir.w,mc=C.mir.cv.style;   // 화면 폭이 바뀌어 다시 그리는 동안엔 있는 그림을 늘려 쓴다
     mc.width=(C.mir.w+2*C.mir.pad)*k+"px";mc.height=(C.mir.h+2*C.mir.pad)*k+"px";mc.margin=(-C.mir.pad*k)+"px";}
   infoAt(e,sc);
+  applyOutro(sc);
   return e<INFO_AT+0.8+2.0;
 }
 function rise(){
