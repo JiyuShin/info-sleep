@@ -36,6 +36,23 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 .mirror canvas{display:block}
 .title3{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;line-height:0}
 .title3 canvas{position:absolute;display:block;opacity:0}
+/* 마지막 단계: 화면 전체 블러 막(Figma 블러 박스) → 그 위에 정보 카드(E1) */
+.veil{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:4;pointer-events:none;opacity:0;
+  background:linear-gradient(to bottom,rgba(56,56,56,0) -2.06%,rgba(56,56,56,.4) 104.63%)}
+.card{position:fixed;left:0;top:0;width:0;height:0;z-index:5}
+.card-glass{position:absolute;opacity:0;background:transparent}
+.card-static{position:absolute;display:block;overflow:visible;opacity:0;will-change:opacity}
+/* 카드 오른쪽 열: 카드 안에서 스크롤된다(기본 스크롤바는 숨기고 디자인의 회색 막대를 스크롤바로 쓴다) */
+.card-scroll{position:absolute;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;opacity:0;visibility:hidden;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%);
+          mask-image:linear-gradient(to bottom,transparent 0,#000 var(--f),#000 calc(100% - var(--f)),transparent 100%)}
+.card-scroll::-webkit-scrollbar{display:none}
+.card-scroll svg{display:block;width:100%;height:auto}
+/* 체크: 회색 = 꺼짐, 흰색 = 켜짐. 누르는 영역(.ck-hit)은 체크보다 넉넉하게 */
+.ck{transition:stroke .25s ease}
+.ck.on{stroke:#fff}
+.ck-hit{fill:transparent;cursor:pointer;pointer-events:all;outline:none}
+.card-thumb{position:absolute;background:#D9D9D9;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -59,6 +76,8 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 <canvas id="topcv" aria-hidden="true"></canvas>
 <canvas id="morph" aria-hidden="true"></canvas>
 <div class="mirror" id="mirror" aria-hidden="true"></div>
+<div class="veil" id="veil" aria-hidden="true"></div>
+<div class="card" id="card"><div class="card-glass" id="cardGlass"></div><div class="card-scroll" id="cardScroll" tabindex="0" aria-label="Sleep Fortune 이용 약관"></div><div class="card-thumb" id="cardThumb"></div></div>
 <div class="title3" id="title3" role="img" aria-label="Sleep Fortune — A place where your sleep turns into tomorrow’s fortune."></div>
 <script>
 (function(){
@@ -422,6 +441,7 @@ var topcv=document.getElementById("topcv"),tctx=topcv.getContext("2d");
 function drawTop(w,cy,q){
   var W2=Math.round(window.innerWidth*DPR),H2=Math.round(window.innerHeight*DPR);
   if(topcv.width!==W2||topcv.height!==H2){topcv.width=W2;topcv.height=H2;}
+  var key=[W2,H2,w,cy,q,C.key].join();if(key===drawTop.k)return true;drawTop.k=C.top0?key:"";
   tctx.setTransform(1,0,0,1,0,0);tctx.globalCompositeOperation="source-over";tctx.globalAlpha=1;
   tctx.clearRect(0,0,W2,H2);
   if(!C.top0)return false;
@@ -465,6 +485,110 @@ function drawText(i,a){
   }
 }
 function S(){return window.innerWidth/1920;}  // 1920 기준 디자인을 화면 폭에 맞춘 배율
+// 정보 카드(E1 = intro-card.svg, 1196×790). 카드 유리 블러(foreignObject)는 HTML 막(.card-glass)으로 옮긴다
+// 카드는 두 장으로 나눈다: 고정된 틀(카드 배경·왼쪽 흰 패널) + 오른쪽 열 내용(스크롤). 회색 막대는 스크롤바로 움직인다
+var veil=document.getElementById("veil"),card=document.getElementById("card"),cardGlass=document.getElementById("cardGlass"),cardSvg=null;
+var cardScroll=document.getElementById("cardScroll"),cardThumb=document.getElementById("cardThumb");
+// 오른쪽 열 아래로 이어 붙이는 정보 묶음들(카드 좌표 기준 x, y에 원본 그대로 놓는다).
+// dropFirstLine: 묶음 맨 위 가로선이 바로 위 표의 마지막 가로선과 같은 자리라 겹치지 않게 뺀다
+var INFO_PARTS=[
+  {src:"intro-info1.svg",x:543,y:697.3,dropFirstLine:true},  // 정보1: 표가 그대로 이어진다(보유 기간 ~ 이전 항목)
+  {src:"intro-info2.svg",x:533,y:1340.3,dropFirstLine:true}, // 정보2: 정보1 마지막 선에 이어서(이전 시기·방법 ~ 기록 저장 동의). 제목 앞 점→체크, 제목 아래 간격 +16
+  {src:"intro-info3.svg",x:549,y:2044}                        // 정보3: [필수] 7일간 기록 저장 동의. 체크·글자 줄이 위 체크 항목들과 같은 세로줄
+];
+// 카드 원본에 더하는 체크 표시: "Sleep Fortune 이용 모두 동의" 앞(다른 체크와 같은 세로줄, 글자 높이 가운데)
+var EXTRA_MARKS='<path data-all="1" d="M575.665 208L560.999 222.667L554.332 216" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke="#8C8C8C"/>';
+// 스크롤 창(카드 좌표): 왼쪽 흰 패널과 같은 높이(49 ~ 732), 가로는 오른쪽 열 ~ 회색 막대 앞
+var SCR={x0:516,x1:1140,y0:49,y1:732,padB:34.35,fade:24};
+var THUMB={x:1149,w:5,y0:66,y1:716};          // 회색 막대: 디자인 위치(66)에서 시작, 카드 위아래로 같은 여백까지 움직인다
+var cardH=0;                                  // 스크롤 내용 전체 높이(카드 좌표)
+var pCard=Promise.all([fetch("intro-card.svg").then(function(r){return r.text();})].concat(
+  INFO_PARTS.map(function(p){return fetch(p.src).then(function(r){return r.text();});}))).then(function(t){
+  var doc=new DOMParser().parseFromString(t[0],"image/svg+xml").documentElement,moved=[];
+  var fo=doc.querySelector("foreignObject");if(fo)fo.remove();
+  // 오른쪽 열 내용(글자·체크·표 선)을 고정 틀에서 빼서 스크롤 쪽으로 옮긴다. 회색 막대(rect #D9D9D9)도 뺀다
+  Array.prototype.slice.call(doc.children).forEach(function(el){
+    var tag=el.tagName.toLowerCase();
+    if(tag==="path"||tag==="line"){moved.push(new XMLSerializer().serializeToString(el));el.remove();}
+    else if(tag==="rect"&&/d9d9d9/i.test(el.getAttribute("fill")||""))el.remove();
+  });
+  moved.push(EXTRA_MARKS);
+  var bottom=697.65;
+  INFO_PARTS.forEach(function(p,i){
+    var d=new DOMParser().parseFromString(t[i+1],"image/svg+xml").documentElement;
+    if(p.dropFirstLine){var l=d.querySelector("line");if(l)l.remove();}
+    var h=parseFloat(d.getAttribute("height"))||0,inner=Array.prototype.map.call(d.childNodes,function(n){return n.nodeType===1?new XMLSerializer().serializeToString(n):"";}).join("");
+    moved.push('<g transform="translate('+p.x+' '+p.y+')">'+inner+"</g>");
+    bottom=Math.max(bottom,p.y+h);
+  });
+  cardH=bottom+SCR.padB-SCR.y0;
+  doc.setAttribute("class","card-static");doc.setAttribute("aria-hidden","true");
+  card.insertBefore(document.importNode(doc,true),cardScroll);
+  cardSvg=card.querySelector("svg.card-static");
+  var w=SCR.x1-SCR.x0;
+  cardScroll.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+SCR.x0+" "+SCR.y0+" "+w+" "+cardH+'" fill="none" role="img" aria-label="이용 약관 내용">'+moved.join("")+"</svg>";
+  cardScroll.addEventListener("scroll",placeThumb,{passive:true});
+  setupChecks(cardScroll.querySelector("svg"));
+});
+// 체크 누르기: "모두 동의" 체크 = 전체를 한 번에 켜고 끔, 나머지는 하나씩.
+// 하나씩 눌러 전부 켜지면 "모두 동의"도 켜지고, 하나라도 꺼지면 "모두 동의"도 꺼진다
+function setupChecks(svg){
+  var NS="http://www.w3.org/2000/svg",all=null,items=[];
+  Array.prototype.forEach.call(svg.querySelectorAll('path[stroke="#8C8C8C"],path[stroke="#8c8c8c"]'),function(pth){
+    pth.classList.add("ck");
+    var b=pth.getBBox(),pad=10,hit=document.createElementNS(NS,"rect");
+    hit.setAttribute("x",b.x-pad);hit.setAttribute("y",b.y-pad);hit.setAttribute("width",b.width+2*pad);hit.setAttribute("height",b.height+2*pad);
+    hit.setAttribute("class","ck-hit");hit.setAttribute("role","checkbox");hit.setAttribute("tabindex","0");hit.setAttribute("aria-checked","false");
+    pth.parentNode.insertBefore(hit,pth.nextSibling);
+    var it={p:pth,h:hit};
+    if(pth.getAttribute("data-all")){all=it;hit.setAttribute("aria-label","이용 모두 동의");}else items.push(it);
+    hit.addEventListener("click",function(){toggle(it);});
+    hit.addEventListener("keydown",function(ev){if(ev.key===" "||ev.key==="Enter"){ev.preventDefault();toggle(it);}});
+  });
+  function set(it,on){it.p.classList.toggle("on",on);it.h.setAttribute("aria-checked",on?"true":"false");}
+  function isOn(it){return it.p.classList.contains("on");}
+  function toggle(it){
+    if(it===all){var on=!isOn(all);set(all,on);items.forEach(function(x){set(x,on);});}
+    else{set(it,!isOn(it));if(all)set(all,items.every(isOn));}
+  }
+}
+// 회색 막대를 스크롤 위치에 맞춘다. 길이 = 보이는 비율, 위치 = 스크롤한 비율
+function placeThumb(){
+  if(!cardSvg)return;
+  var sc=S(),vh=SCR.y1-SCR.y0,track=THUMB.y1-THUMB.y0;
+  var len=Math.max(40,Math.min(track,track*vh/cardH));
+  var max=cardScroll.scrollHeight-cardScroll.clientHeight,r=max>0?cardScroll.scrollTop/max:0;
+  var st=cardThumb.style,ox=parseFloat(cardSvg.style.left)||0,oy=parseFloat(cardSvg.style.top)||0;
+  st.left=(ox+THUMB.x*sc)+"px";st.width=THUMB.w*sc+"px";st.borderRadius=THUMB.w/2*sc+"px";
+  st.top=(oy+(THUMB.y0+(track-len)*r)*sc)+"px";st.height=len*sc+"px";
+  st.display=cardH>vh?"block":"none";
+}
+var INFO_AT=TEXT_AT+1.9+2.0;   // 타이틀·아래 로고가 다 나타나고 2초 뒤
+function easeIO(v){v=clamp01(v);return 0.5-0.5*Math.cos(Math.PI*v);}     // 사인 곡선: 시작·끝 모두 부드럽게
+function easeOut(v){v=clamp01(v);return 1-Math.pow(1-v,4);}               // 빠르게 시작해 길게 가라앉음
+function infoAt(e,sc){
+  // 블러 막이 먼저 천천히 깔리고, 0.8초 뒤 카드가 겹쳐 나타난다.
+  // 투명도는 시작·끝이 모두 부드러운 곡선, 움직임(올라옴·커짐)은 처음에 움직이다 길게 멈추듯 가라앉는 곡선
+  var v=easeIO((e-INFO_AT)/1.8),tc=(e-INFO_AT-0.8),c=easeIO(tc/1.4),mv=easeOut(tc/2.0);
+  // 블러 막: 반투명하게 겹치지 않고(겹치면 또렷한 것과 흐린 것이 이중으로 보임) 흐림 세기와 어두운 막 자체를 0에서 키운다
+  var bv=(30*sc*v).toFixed(2);
+  veil.style.opacity=v>0?1:0;veil.style.backdropFilter=veil.style.webkitBackdropFilter=v>0?"blur("+bv+"px)":"none";
+  veil.style.background="linear-gradient(to bottom,rgba(56,56,56,0) -2.06%,rgba(56,56,56,"+(0.4*v).toFixed(4)+") 104.63%)";
+  if(!cardSvg)return;
+  var cx=window.innerWidth/2,cy=window.innerHeight/2,dy=(1-mv)*28*sc,k=0.97+0.03*mv;   // 카드 상자(16,16 ~ 1172,766)의 중심을 화면 중심에
+  card.style.transformOrigin=cx+"px "+cy+"px";
+  // 다 자리 잡으면 변형을 없애 글자가 원래 해상도로 또렷하게 다시 그려지게 한다
+  card.style.transform=mv>=1?"none":"translate3d(0,"+dy.toFixed(3)+"px,0) scale("+k.toFixed(5)+")";
+  var g=cardGlass.style,bg=(25*sc*c).toFixed(2);   // 카드 유리 흐림도 세기를 키우며 나타난다
+  g.left=(cx-578*sc)+"px";g.top=(cy-375*sc)+"px";g.width=1156*sc+"px";g.height=750*sc+"px";g.borderRadius=40*sc+"px";
+  g.opacity=c>0?1:0;g.backdropFilter=g.webkitBackdropFilter=c>0?"blur("+bg+"px)":"none";
+  var t=cardSvg.style,ox=cx-594*sc,oy=cy-391*sc;t.left=ox+"px";t.top=oy+"px";t.width=1196*sc+"px";t.height=790*sc+"px";
+  t.opacity=c;
+  var r=cardScroll.style;
+  r.left=(ox+SCR.x0*sc)+"px";r.top=(oy+SCR.y0*sc)+"px";r.width=(SCR.x1-SCR.x0)*sc+"px";r.height=(SCR.y1-SCR.y0)*sc+"px";
+  r.setProperty("--f",SCR.fade*sc+"px");r.opacity=c;r.visibility=c>0?"visible":"hidden";
+  cardThumb.style.opacity=c;placeThumb();
+}
 function riseAt(e){
   var sc=S(),q=smooth(e/RISE);
   var w=200+(NEW_W*FINAL.scale*sc-200)*q;
@@ -492,10 +616,11 @@ function riseAt(e){
   mirror.style.opacity=m;
   if(C.mir){var k=MIRROR.w*ms/C.mir.w,mc=C.mir.cv.style;   // 화면 폭이 바뀌어 다시 그리는 동안엔 있는 그림을 늘려 쓴다
     mc.width=(C.mir.w+2*C.mir.pad)*k+"px";mc.height=(C.mir.h+2*C.mir.pad)*k+"px";mc.margin=(-C.mir.pad*k)+"px";}
-  return e<TEXT_AT+Math.max(0.5+1.4,1.8);
+  infoAt(e,sc);
+  return e<INFO_AT+0.8+2.0;
 }
 function rise(){
-  Promise.all([pText,buildCaches()]).then(function(){
+  Promise.all([pText,pCard,buildCaches()]).then(function(){
     var t0=performance.now();
     requestAnimationFrame(function f(now){riseT=(now-t0)/1000;if(riseAt(reduce?99:riseT))requestAnimationFrame(f);});
   });
@@ -509,7 +634,7 @@ window.addEventListener("resize",function(){
 buildCaches();                                        // 로고 전환 전에 미리 그려 둔다
 // 확인용: ?r=초 로 이 단계의 특정 시점 고정
 var FIX_R=new URLSearchParams(location.search).get("r");
-if(FIX_R!==null){Promise.all([pNew,pText,buildCaches()]).then(function(){started=true;
+if(FIX_R!==null){Promise.all([pNew,pText,pCard,buildCaches()]).then(function(){started=true;
   mark.style.display="none";cv.style.display="none";mark2.style.transition="none";mark2.classList.add("on");
   riseT=parseFloat(FIX_R);riseAt(riseT);});}
 })();
