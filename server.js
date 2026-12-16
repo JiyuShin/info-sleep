@@ -14,6 +14,7 @@ const contentTypes = {
   ".jpg": "image/jpeg",
   ".js": "text/javascript; charset=utf-8",
   ".json": "application/json; charset=utf-8",
+  ".mp4": "video/mp4",
   ".png": "image/png",
   ".svg": "image/svg+xml",
   ".webp": "image/webp",
@@ -107,6 +108,28 @@ const server = http.createServer((request, response) => {
       return;
     }
 
+    // 영상은 브라우저가 부분(Range)으로 나눠 받는다(사파리는 이게 없으면 재생을 안 한다)
+    headers["Accept-Ranges"] = "bytes";
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.range || "");
+    if (range && (range[1] || range[2])) {
+      const size = stats.size;
+      let start = range[1] ? Number(range[1]) : size - Number(range[2]);
+      let end = range[1] && range[2] ? Number(range[2]) : size - 1;
+      start = Math.max(0, start);
+      end = Math.min(end, size - 1);
+      if (start > end) {
+        response.writeHead(416, { "Content-Range": `bytes */${size}` });
+        response.end();
+        return;
+      }
+      headers["Content-Range"] = `bytes ${start}-${end}/${size}`;
+      headers["Content-Length"] = end - start + 1;
+      response.writeHead(206, headers);
+      fs.createReadStream(filePath, { start, end }).pipe(response);
+      return;
+    }
+
+    headers["Content-Length"] = stats.size;
     response.writeHead(200, headers);
     fs.createReadStream(filePath).pipe(response);
   });

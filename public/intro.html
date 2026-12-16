@@ -53,6 +53,10 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 .ck.on{stroke:#fff}
 .ck-hit{fill:transparent;cursor:pointer;pointer-events:all;outline:none}
 .card-thumb{position:absolute;background:#D9D9D9;opacity:0;pointer-events:none}
+/* 왼쪽 흰 패널(52,49 · 444×683 · 모서리 30) 자리에 꽉 차게 들어가는 영상. 비율이 달라도 잘라서 채운다 */
+.card-media{position:absolute;overflow:hidden;opacity:0;pointer-events:none;isolation:isolate}
+.card-video{position:absolute;left:0;top:0;width:100%;height:100%;display:block;object-fit:cover;background:transparent}
+#cardVideo2{opacity:0}
 </style>
 </head>
 <body>
@@ -77,7 +81,7 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 <canvas id="morph" aria-hidden="true"></canvas>
 <div class="mirror" id="mirror" aria-hidden="true"></div>
 <div class="veil" id="veil" aria-hidden="true"></div>
-<div class="card" id="card"><div class="card-glass" id="cardGlass"></div><div class="card-scroll" id="cardScroll" tabindex="0" aria-label="Sleep Fortune 이용 약관"></div><div class="card-thumb" id="cardThumb"></div></div>
+<div class="card" id="card"><div class="card-glass" id="cardGlass"></div><div class="card-scroll" id="cardScroll" tabindex="0" aria-label="Sleep Fortune 이용 약관"></div><div class="card-thumb" id="cardThumb"></div><div class="card-media" id="cardMedia" aria-hidden="true"><video class="card-video" id="cardVideo" src="video/01.mp4" muted playsinline preload="auto"></video><video class="card-video" id="cardVideo2" muted playsinline preload="auto"></video></div></div>
 <div class="title3" id="title3" role="img" aria-label="Sleep Fortune — A place where your sleep turns into tomorrow’s fortune."></div>
 <script>
 (function(){
@@ -488,7 +492,77 @@ function S(){return window.innerWidth/1920;}  // 1920 기준 디자인을 화면
 // 정보 카드(E1 = intro-card.svg, 1196×790). 카드 유리 블러(foreignObject)는 HTML 막(.card-glass)으로 옮긴다
 // 카드는 두 장으로 나눈다: 고정된 틀(카드 배경·왼쪽 흰 패널) + 오른쪽 열 내용(스크롤). 회색 막대는 스크롤바로 움직인다
 var veil=document.getElementById("veil"),card=document.getElementById("card"),cardGlass=document.getElementById("cardGlass"),cardSvg=null;
-var cardScroll=document.getElementById("cardScroll"),cardThumb=document.getElementById("cardThumb");
+var cardScroll=document.getElementById("cardScroll"),cardThumb=document.getElementById("cardThumb"),cardVideo=document.getElementById("cardVideo"),cardVideo2=document.getElementById("cardVideo2"),cardMedia=document.getElementById("cardMedia");
+var PANEL={x:52,y:49,w:444,h:683,r:30};       // 왼쪽 흰 패널(카드 좌표) = 영상 프레임
+// 영상 보이는 창 위치. 영상을 세로 패널(444×683)에 꽉 채우면 남는 쪽이 잘린다(기본: 가운데).
+//  - 가로 영상(01, 1920×1080): 좌우가 잘려 가로 약 702px만 보인다 → cx(영상 px)로 창 가운데를 옮긴다
+//  - 세로 영상(02, 1080×1920): 위아래가 약 7%씩 잘린다 → cy(영상 px)로 창 가운데를 옮긴다
+// 사람 얼굴이 잘리는 장면만 얼굴 쪽으로 옮긴다. 구간 경계는 장면이 바뀌는 컷(24fps 프레임 경계 바로 앞)이라 바로 바꿔도 티가 안 난다
+var VIDEO_FOCUS={
+  "video/01.mp4":[
+    {from:0,to:2.73,cx:1290}     // 잠든 얼굴(영상 x 약 1030~1600). 2.75초에 노트북 화면으로 컷
+  ],
+  "video/02.mp4":[
+    {from:4.81,to:6.02,cy:0}     // 몸을 일으키는 장면: 얼굴이 화면 맨 위에 걸려 있어 위쪽 끝을 맞춘다(나머지 장면은 가운데로도 얼굴이 다 보인다)
+  ]
+  // video/03.mp4: 세로 영상, 모든 장면에서 얼굴이 가운데 창 안에 들어와 옮기지 않는다
+};
+function focusAt(src,t){
+  var segs=VIDEO_FOCUS[src]||[];
+  for(var i=0;i<segs.length;i++)if(t>=segs[i].from&&t<segs[i].to)return segs[i];
+  return null;
+}
+function applyFocus(v,t){
+  var vw=v.videoWidth||1920,vh=v.videoHeight||1080,pa=PANEL.w/PANEL.h,f=focusAt(v.getAttribute("src"),t),px=50,py=50;
+  if(vw/vh>pa){var cw=vh*pa;if(f&&f.cx!=null)px=clamp01((f.cx-cw/2)/(vw-cw))*100;}      // 좌우가 잘리는 영상
+  else{var ch=vw/pa;if(f&&f.cy!=null)py=clamp01((f.cy-ch/2)/(vh-ch))*100;}             // 위아래가 잘리는 영상
+  var s=px.toFixed(3)+"% "+py.toFixed(3)+"%";
+  if(v.style.objectPosition!==s)v.style.objectPosition=s;
+}
+// 프레임마다 그 프레임의 정확한 시각으로 맞춘다(컷에서 한 프레임도 어긋나지 않게). 지원 안 하면 매 화면 갱신마다.
+// 영상을 새로 불러오면(load) 걸어 둔 프레임 콜백이 지워지므로 그때마다 다시 건다
+function trackFocus(v){
+  if(v.requestVideoFrameCallback){
+    var arm=function(){
+      var tok=(v._tok=(v._tok||0)+1);
+      var onFrame=function(now,meta){if(tok!==v._tok)return;applyFocus(v,meta.mediaTime);v.requestVideoFrameCallback(onFrame);};
+      v.requestVideoFrameCallback(onFrame);
+    };
+    v.addEventListener("loadstart",arm);arm();
+  }else{
+    (function loop(){applyFocus(v,v.currentTime);requestAnimationFrame(loop);})();
+  }
+  v.addEventListener("loadedmetadata",function(){applyFocus(v,v.currentTime);});
+  v.addEventListener("seeked",function(){applyFocus(v,v.currentTime);});
+  applyFocus(v,v.currentTime);
+}
+// 재생 목록: 01 → 02 → 03 → 01 … 끝나기 XF초 전부터 다음 영상이 위에서 서서히 겹쳐 나타난다(두 장을 번갈아 씀).
+// 아래 영상은 끝까지 불투명하게 두어 흰 패널이 비치지 않게 한다
+var PLAYLIST=["video/01.mp4","video/02.mp4","video/03.mp4"],XF=1.0;
+var vids=[cardVideo,cardVideo2],vCur=0,vIdx=0,vXfading=false,vStarted=false;
+vids.forEach(trackFocus);
+function vLoad(v,i){v.setAttribute("src",PLAYLIST[i%PLAYLIST.length]);v.load();applyFocus(v,0);}
+vLoad(vids[1],1);
+function vPlay(v){var pp=v.play();if(pp&&pp.catch)pp.catch(function(){});}
+function videoStart(){
+  if(vStarted)return;vStarted=true;
+  vPlay(vids[0]);
+  (function tick(){
+    var a=vids[vCur],b=vids[1-vCur],d=a.duration;
+    if(d&&isFinite(d)){
+      var left=d-a.currentTime;
+      if(!vXfading&&(left<=XF||a.ended)){vXfading=true;b.currentTime=0;b.style.zIndex=2;a.style.zIndex=1;b.style.opacity=0;vPlay(b);}
+      if(vXfading){
+        var k=a.ended?1:easeIO(1-left/XF);b.style.opacity=k;
+        if(k>=1){   // 넘어감 끝: 위아래를 바꾸고, 다 본 영상에는 그다음 순서를 미리 불러 둔다
+          a.pause();vXfading=false;vCur=1-vCur;vIdx++;b.style.opacity=1;
+          vLoad(a,vIdx+1);
+        }
+      }
+    }
+    requestAnimationFrame(tick);
+  })();
+}
 // 오른쪽 열 아래로 이어 붙이는 정보 묶음들(카드 좌표 기준 x, y에 원본 그대로 놓는다).
 // dropFirstLine: 묶음 맨 위 가로선이 바로 위 표의 마지막 가로선과 같은 자리라 겹치지 않게 뺀다
 var INFO_PARTS=[
@@ -588,6 +662,11 @@ function infoAt(e,sc){
   r.left=(ox+SCR.x0*sc)+"px";r.top=(oy+SCR.y0*sc)+"px";r.width=(SCR.x1-SCR.x0)*sc+"px";r.height=(SCR.y1-SCR.y0)*sc+"px";
   r.setProperty("--f",SCR.fade*sc+"px");r.opacity=c;r.visibility=c>0?"visible":"hidden";
   cardThumb.style.opacity=c;placeThumb();
+  // 왼쪽 패널 영상: 패널과 같은 자리·크기·모서리, 카드와 함께 나타나고 그때부터 재생
+  var vs=cardMedia.style;
+  vs.left=(ox+PANEL.x*sc)+"px";vs.top=(oy+PANEL.y*sc)+"px";vs.width=PANEL.w*sc+"px";vs.height=PANEL.h*sc+"px";
+  vs.borderRadius=PANEL.r*sc+"px";vs.opacity=c;
+  if(c>0)videoStart();
 }
 function riseAt(e){
   var sc=S(),q=smooth(e/RISE);
