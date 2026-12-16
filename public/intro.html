@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sleep Fortune</title>
+<style>
+html,body{height:100%;margin:0}
+body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidden}
+/* 그라데이션 모션: 배경 SVG를 텍스처로 받아 결을 따라 잔잔하게 휘게 한다(ColorBends 방식).
+   WebGL이 안 되면 위의 정지된 SVG 배경이 그대로 보인다 */
+#flow{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease;pointer-events:none}
+#flow.on{opacity:1}
+.mark{z-index:1}
+/* 접속 시 로고가 살짝 떠오르며 서서히 나타난다 */
+.mark svg{animation:markIn 1.8s cubic-bezier(.22,.61,.36,1) .4s both}
+@keyframes markIn{from{opacity:0;transform:translateY(8px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:blur(0)}}
+@media (prefers-reduced-motion: reduce){.mark svg{animation:markFade 1.2s ease .2s both}}
+@keyframes markFade{from{opacity:0}to{opacity:1}}
+/* 가운데 심볼: 벡터(SVG) 그대로 넣어 어떤 해상도에서도 선명하다 */
+.mark{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);line-height:0}
+.mark svg{display:block;width:200px;height:auto}
+/* 로고 전환: 흰 로고 → 점 격자(구름 아래서 부풀며 변함) → 파란 크로스 스티치 로고 */
+.mark.off{opacity:0;transition:opacity .5s ease}
+.mark2{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);line-height:0;z-index:1;opacity:0;transition:opacity .4s ease;pointer-events:none}
+.mark2 svg{display:block;width:200px;height:auto}
+.mark2.on{opacity:1}
+#morph{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;opacity:0;transition:opacity .3s ease}
+#morph.on{opacity:1}
+/* 로고가 커지며 위로 올라간 뒤 나타나는 텍스트(intro-text.svg의 제목·부제) */
+.mark2 svg path{fill:var(--ink,#3F7FB1)}
+.mirror{position:fixed;left:0;top:100%;z-index:1;pointer-events:none;opacity:0;line-height:0}
+.mirror img{display:block;width:100%;height:auto}
+/* progressive blur는 캔버스에 미리 그려 둔다(브라우저 겹 합성을 쓰지 않아 화면 깨짐이 생기지 않는다) */
+#topcv{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:1;pointer-events:none}
+.mirror canvas{display:block}
+.title3{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3;pointer-events:none;line-height:0}
+.title3 canvas{position:absolute;display:block;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="flow" aria-hidden="true"></canvas>
+<div class="mark" role="img" aria-label="Sleep Fortune">
+<svg width="336" height="197" viewBox="0 0 336 197" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_173_239)">
+<path d="M0.424231 114.677C1.45508 124.695 4.04969 130.81 6.70441 135.268C12.7476 145.416 21.3132 150.058 25.3103 152.512C28.1298 154.243 31.6578 155.978 36.6846 156.893C43.7093 158.17 49.4746 156.799 52.3447 155.901C55.6778 154.859 61.5947 153.007 66.1716 147.306C67.4791 145.678 71.5869 140.204 71.3439 133.304C70.9903 123.255 62.6869 117.239 53.3779 115.333L39.0494 112.397C34.3931 111.444 30.1578 110.041 25.9803 107.858C20.3292 104.906 15.9712 100.349 13.6028 94.7436C13.6028 94.7436 11.772 90.475 11.6205 85.2448C11.2368 72.0339 21.638 45.8645 48.1972 28.8033C61.2783 20.3996 74.167 16.8498 75.0295 18.3921C75.916 19.9777 63.1584 25.2344 54.8262 39.5295C52.3086 43.8474 45.1515 56.1267 49.4602 69.4999C49.9618 71.0554 52.8017 79.4039 60.867 84.8685C65.6363 88.0997 70.3768 89.0638 76.1205 90.2334C82.3597 91.5028 81.8786 90.5051 90.2421 91.6879C90.2421 91.6879 105.306 93.8168 113.67 99.4174C115.405 100.579 116.68 101.781 116.89 101.98C118.945 103.941 120.584 106.24 121.894 108.86C123.284 111.637 123.95 114.362 124.023 117.004C124.283 126.346 116.161 134.214 113.667 136.556C104.462 145.193 94.0816 147.154 94.6758 151.507C94.8202 152.567 95.5467 153.253 95.6501 153.348C98.8606 156.293 106.262 148.919 116.948 150.284C119.225 150.574 121.355 151.272 123.104 152.644C125.156 154.254 125.665 156.85 124.954 159.293L122.594 167.407C121.634 170.706 121.936 173.939 123.264 176.664C125.272 180.779 129.049 182.395 130.653 183.081C141.531 187.736 154.031 179.134 154.61 178.725C165.516 171 167.352 158.009 167.673 153.388C167.994 158.009 169.83 171 180.736 178.725C181.313 179.135 193.815 187.736 204.692 183.081C206.297 182.395 210.074 180.779 212.081 176.664C213.411 173.939 213.711 170.706 212.751 167.407L210.391 159.293C209.68 156.85 210.19 154.255 212.241 152.644C213.99 151.273 216.121 150.574 218.398 150.284C229.084 148.919 236.485 156.292 239.695 153.348C239.8 153.251 240.525 152.567 240.67 151.507C241.264 147.154 230.883 145.193 221.679 136.556C219.184 134.214 211.063 126.345 211.322 117.004C211.396 114.362 212.062 111.638 213.451 108.86C214.763 106.239 216.402 103.94 218.455 101.98C218.665 101.781 219.94 100.579 221.675 99.4174C230.041 93.8169 245.104 91.688 245.104 91.688C253.467 90.5051 252.986 91.5028 259.225 90.2334C264.969 89.065 269.709 88.0997 274.479 84.8685C282.544 79.4051 285.384 71.0554 285.885 69.4999C290.194 56.1267 283.036 43.8474 280.52 39.5296C272.186 25.2344 259.43 19.9777 260.316 18.3921C261.18 16.8486 274.067 20.3996 287.148 28.8034C313.708 45.8645 324.109 72.0339 323.725 85.2448C323.574 90.4751 321.743 94.7437 321.743 94.7437C319.374 100.349 315.016 104.906 309.365 107.858C305.187 110.041 300.953 111.444 296.296 112.397L281.968 115.333C272.659 117.239 264.355 123.255 264.002 133.304C263.759 140.205 267.867 145.678 269.174 147.306C273.752 153.006 279.668 154.857 283.001 155.901C285.871 156.799 291.636 158.17 298.661 156.893C303.688 155.978 307.215 154.243 310.035 152.512C314.032 150.059 322.598 145.416 328.641 135.268C331.296 130.811 333.891 124.695 334.921 114.677C339.038 74.6701 311.754 38.497 309.942 36.1553C299.688 22.9084 290.176 16.4363 286.563 14.1235C280.085 9.97874 273.027 6.69103 265.495 4.35539C242.788 -2.68643 213.451 -1.7305 198.353 9.08919C172.631 24.179 182.479 56.6003 167.673 56.6003C152.867 56.6003 162.155 24.6723 136.99 9.08918C123.104 0.490306 92.5576 -2.68644 69.8512 4.35537C62.32 6.69101 55.2604 9.97872 48.783 14.1235C45.1683 16.4363 35.6573 22.9083 25.4041 36.1553C23.5914 38.497 -3.69317 74.67 0.424231 114.677ZM169.777 135.857C169.108 136.526 168.402 137.157 167.672 137.76C166.941 137.157 166.237 136.526 165.567 135.857C159.046 129.346 156.883 120.142 162.432 112.556C163.859 110.606 165.665 109.058 167.672 107.66C169.678 109.057 171.485 110.606 172.911 112.556C178.46 120.142 176.297 129.346 169.777 135.857ZM180.98 98.7706C184.787 95.4336 187.178 91.2239 187.82 86.2425L189.054 76.6511C191.48 57.8 214.731 50.0886 225.022 56.6003C229.379 59.3567 230.482 64.7601 227.209 68.9794C225.057 71.7526 222.063 73.3345 218.94 74.7181L208.155 79.4976C204.233 81.2358 200.957 83.8816 198.353 87.2823C190.353 97.7284 194.209 110.706 201.651 120.65C204.29 124.177 207.249 127.14 210.236 130.334C211.794 132 213.201 133.666 213.906 135.802C214.878 138.747 214.052 141.66 211.469 143.473C208.941 145.247 205.94 146.184 202.711 146.563C198.346 147.075 193.678 147.061 189.056 146.451C190.732 139.976 190.554 133.007 187.773 125.802C184.686 117.803 179.203 111.382 172.186 106.537L170.896 105.512C174.221 103.514 177.795 101.563 180.979 98.7706L180.98 98.7706ZM165.402 89.6901C166.067 88.47 166.824 87.3568 167.673 86.2882C168.522 87.3568 169.279 88.47 169.944 89.6901C172.335 94.0753 171.57 99.1962 167.931 102.634L167.673 102.84L167.414 102.634C163.777 99.1962 163.011 94.0753 165.402 89.6901ZM110.323 56.6003C120.613 50.0886 143.865 57.7988 146.291 76.6511L147.525 86.2425C148.166 91.2239 150.557 95.4336 154.364 98.7706C157.55 101.562 161.123 103.513 164.447 105.512L163.157 106.537C156.141 111.382 150.658 117.803 147.571 125.802C144.79 133.007 144.612 139.974 146.287 146.451C141.666 147.062 136.999 147.075 132.632 146.563C129.404 146.184 126.403 145.247 123.874 143.473C121.29 141.66 120.465 138.747 121.437 135.802C122.142 133.667 123.548 132.001 125.107 130.334C128.094 127.14 131.053 124.175 133.692 120.65C141.134 110.706 144.99 97.7284 136.99 87.2823C134.386 83.8816 131.111 81.2358 127.188 79.4976L116.403 74.7181C113.281 73.3345 110.287 71.7526 108.135 68.9794C104.86 64.7613 105.965 59.3579 110.321 56.6003L110.323 56.6003Z" fill="white"/>
+<path d="M247.62 152.197C244.439 152.197 241.86 154.774 241.86 157.954C241.86 161.133 244.439 163.71 247.62 163.71C250.802 163.71 253.381 161.133 253.381 157.954C253.381 154.774 250.802 152.197 247.62 152.197Z" fill="white"/>
+<path d="M87.8978 152.214C84.7181 152.32 82.2264 154.981 82.3325 158.159C82.4385 161.337 85.1021 163.827 88.2817 163.721C91.4614 163.615 93.9531 160.953 93.8471 157.775C93.741 154.598 91.0774 152.108 87.8978 152.214Z" fill="white"/>
+<path d="M176.129 180.829C173.394 178.292 170.177 177 167.739 177.221C167.606 177.205 167.474 177.196 167.339 177.196C167.308 177.196 167.278 177.199 167.247 177.199C164.857 177.126 161.814 178.415 159.213 180.829C155.271 184.485 153.829 189.339 155.994 191.67C157.365 193.147 159.856 193.254 162.5 192.205C163.526 194.886 165.31 196.661 167.34 196.661C169.371 196.661 171.263 194.779 172.272 191.961C175.123 193.262 177.879 193.251 179.349 191.669C181.514 189.338 180.072 184.484 176.13 180.827L176.129 180.829Z" fill="white"/>
+</g>
+<defs>
+<clipPath id="clip0_173_239">
+<rect width="335.343" height="196.662" fill="white" transform="translate(335.344 196.662) rotate(-180)"/>
+</clipPath>
+</defs>
+</svg>
+</div>
+<div class="mark2" id="mark2" aria-hidden="true"></div>
+<canvas id="topcv" aria-hidden="true"></canvas>
+<canvas id="morph" aria-hidden="true"></canvas>
+<div class="mirror" id="mirror" aria-hidden="true"></div>
+<div class="title3" id="title3" role="img" aria-label="Sleep Fortune — A place where your sleep turns into tomorrow’s fortune."></div>
+<script>
+(function(){
+"use strict";
+// ColorBends 설정값 (주신 코드와 같은 이름)
+var CFG={rotation:100,speed:0.65,scale:1,frequency:1,warpStrength:1.7,mouseInfluence:1,parallax:0.5,
+  zoom:0.015,      // 전체가 커졌다 작아지는 폭(1.03~1.06배)
+  blob:0.6};       // 핑크·남색 덩어리가 번지는 최대 세기(0.6 = 최대 2.5배)
+var FIXED_T=(function(v){return v===null?null:parseFloat(v);})(new URLSearchParams(location.search).get("t"));
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var canvas=document.getElementById("flow");
+var gl=canvas.getContext("webgl",{antialias:false,alpha:false,premultipliedAlpha:false});
+if(!gl)return;
+
+var VERT="attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
+var FRAG=[
+"precision highp float;",
+"uniform sampler2D uTex;",
+"uniform vec2 uRes;",
+"uniform float uTime;",
+"uniform vec2 uMouse;",
+"uniform float uMouseOn;",
+"uniform float uRot,uFreq,uWarp,uScale,uMouseInf,uParallax;",
+"uniform float uZoom;",
+"uniform vec4 uPink,uNavy;",   // xy: 덩어리 중심, zw: 가로/세로로 번지는 정도
+// 덩어리 중심 쪽으로 샘플을 당겨 그 색 영역을 부풀린다. 항상 중심과 픽셀 사이에서 색을 가져와서 접히거나 화면 밖을 읽지 않는다
+"vec2 swell(vec2 s,vec4 b,float R,float asp){vec2 d=s-b.xy;float g=exp(-dot(d*vec2(asp,1.0),d*vec2(asp,1.0))/(R*R));return b.xy+d*(1.0-b.zw*g);}",
+"uniform vec2 uCenter;",
+"void main(){",
+" vec2 uv=gl_FragCoord.xy/uRes;",
+" float asp=uRes.x/uRes.y;",
+" vec2 p=(uv-0.5)*vec2(asp,1.0)/uScale;",
+" float t=uTime*2.7;",
+" float c=cos(uRot),s=sin(uRot);",
+" mat2 R=mat2(c,-s,s,c);",
+" mat2 Ri=mat2(c,s,-s,c);",
+" vec2 q=R*p*uFreq;",
+// 반복 도메인 워프: 큰 물결 위에 작은 물결이 겹치며 흐른다
+" vec2 o=q;",
+" float a=0.6;",
+" for(int i=0;i<3;i++){",
+"  float fi=float(i);",
+"  q+=a*vec2(sin(q.y*0.85+t*1.6+fi*1.7),cos(q.x*0.75-t*1.25+fi*2.3));",
+"  a*=0.5;",
+" }",
+" vec2 disp=Ri*(q-o)*0.113*uWarp;",
+// 한 방향으로 지나가는 긴 물결(wavy 띠)
+" float band=sin(o.x*1.5-t*1.8+sin(o.y*1.8+t*0.7)*1.6);",
+" disp+=Ri*vec2(0.25,1.0)*band*0.033*uWarp;",
+// 커서 주변 소용돌이 + 시차
+" vec2 m=(uMouse-0.5)*vec2(asp,1.0);",
+" vec2 d=(uv-0.5)*vec2(asp,1.0)-m;",
+" float f=exp(-dot(d,d)/0.12);",
+" disp+=(vec2(-d.y,d.x)*0.1+d*0.025*sin(t*2.0))*f*uMouseInf*uMouseOn;",
+" disp+=(uMouse-0.5)*vec2(asp,1.0)*0.03*uParallax*uMouseOn;",
+// 가장자리로 갈수록 움직임을 넓고 부드럽게(2차 미분까지 연속) 줄여서
+// 화면이 접히거나 가장자리에서 잘려 생기는 꺾인 선이 없게 한다
+" float ex=clamp(min(uv.x,1.0-uv.x)/0.36,0.0,1.0),ey=clamp(min(uv.y,1.0-uv.y)/0.36,0.0,1.0);",
+" ex=ex*ex*ex*(ex*(ex*6.0-15.0)+10.0); ey=ey*ey*ey*(ey*(ey*6.0-15.0)+10.0);",
+" disp*=ex*ey;",
+" vec2 suv=uv-disp/vec2(asp,1.0);",
+// 천천히 커졌다 작아지며(줌) 초점이 떠다닌다. 항상 1.03배 이상 확대라 화면 밖을 가져오지 않는다
+" suv=swell(suv,uPink,0.45,asp);",
+" suv=swell(suv,uNavy,0.5,asp);",
+" suv=uCenter+(suv-0.5)/uZoom;",
+" gl_FragColor=vec4(texture2D(uTex,suv).rgb,1.0);",
+"}"
+].join("\n");
+
+function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);
+  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;}
+var prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,VERT));
+gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FRAG));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(prog));return;}
+gl.useProgram(prog);
+var buf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var aLoc=gl.getAttribLocation(prog,"a");
+gl.enableVertexAttribArray(aLoc);
+gl.vertexAttribPointer(aLoc,2,gl.FLOAT,false,0,0);
+var U={};
+["uTex","uRes","uTime","uMouse","uMouseOn","uRot","uFreq","uWarp","uScale","uMouseInf","uParallax","uZoom","uCenter","uPink","uNavy"].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
+gl.uniform1i(U.uTex,0);
+gl.uniform1f(U.uRot,CFG.rotation*Math.PI/180);
+gl.uniform1f(U.uFreq,CFG.frequency);
+gl.uniform1f(U.uWarp,CFG.warpStrength);
+gl.uniform1f(U.uScale,CFG.scale);
+gl.uniform1f(U.uMouseInf,CFG.mouseInfluence);
+gl.uniform1f(U.uParallax,CFG.parallax);
+
+function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,1.5);
+  var w=Math.max(2,Math.round(innerWidth*dpr)),h=Math.max(2,Math.round(innerHeight*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+addEventListener("resize",resize);
+
+// 커서: 부드럽게 따라가도록 목표값과 현재값을 따로 둔다
+var target={x:0.5,y:0.5,on:0},mouse={x:0.5,y:0.5,on:0};
+addEventListener("pointermove",function(e){target.x=e.clientX/innerWidth;target.y=1-e.clientY/innerHeight;target.on=1;});
+document.addEventListener("pointerleave",function(){target.on=0;});
+addEventListener("blur",function(){target.on=0;});
+
+// 배경 SVG를 1920x1080 텍스처로 굽는다 (CSS 배경과 같은 흰 바탕 위에)
+fetch("intro-bg.svg").then(function(r){return r.blob();}).then(function(blob){
+  var url=URL.createObjectURL(blob),img=new Image();
+  img.onload=function(){
+    var c2=document.createElement("canvas");c2.width=1920;c2.height=1080;
+    var x=c2.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,1920,1080);x.drawImage(img,0,0,1920,1080);
+    URL.revokeObjectURL(url);
+    var tex=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c2);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    start();
+  };
+  img.src=url;
+}).catch(function(err){console.warn("gradient motion off:",err);});
+
+function start(){
+  resize();
+  var t0=performance.now(),last=t0,clock=0;
+  function frame(now){
+    var dt=Math.min(0.05,(now-last)/1000);last=now;
+    clock+=dt*CFG.speed*(reduce?0.15:1);
+    if(FIXED_T!==null)clock=FIXED_T*CFG.speed;   // 확인용: ?t=초 로 특정 시점 고정
+    var k=1-Math.pow(0.001,dt);           // 약 1초에 걸쳐 따라감
+    mouse.x+=(target.x-mouse.x)*k;mouse.y+=(target.y-mouse.y)*k;mouse.on+=(target.on-mouse.on)*k;
+    gl.uniform2f(U.uRes,canvas.width,canvas.height);
+    gl.uniform1f(U.uTime,clock);
+    var z=1.045+CFG.zoom*Math.sin(clock*0.9);                // 1.03~1.06배
+    var T=clock*2.0,B=CFG.blob/0.6;
+    // 왼쪽 핑크(화면 왼쪽 가운데)와 오른쪽 남색(오른쪽 아래) 덩어리: 중심이 떠다니고, 가로·세로로 따로 부풀었다 줄어든다
+    gl.uniform4f(U.uPink,0.05+0.03*Math.sin(0.37*T),0.42+0.10*Math.sin(0.29*T+1.0),
+      B*(0.35+0.25*Math.sin(0.41*T)),B*(0.25+0.2*Math.sin(0.33*T+2.0)));
+    gl.uniform4f(U.uNavy,0.92+0.03*Math.sin(0.31*T+2.0),0.33+0.10*Math.sin(0.27*T),
+      B*(0.35+0.25*Math.sin(0.38*T+1.0)),B*(0.3+0.2*Math.sin(0.35*T+0.5)));
+    var room=Math.max(0,0.5-0.5/z-0.012)*0.8;               // 확대된 만큼만 초점 이동(가장자리 테두리 안 보이게)
+    gl.uniform1f(U.uZoom,z);
+    gl.uniform2f(U.uCenter,0.5+room*Math.sin(clock*0.55),0.5+room*Math.cos(clock*0.43));
+    gl.uniform2f(U.uMouse,mouse.x,mouse.y);
+    gl.uniform1f(U.uMouseOn,reduce?0:mouse.on);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  canvas.classList.add("on");
+}
+})();
+</script>
+<script>
+// 로고 전환: 페이드인이 끝나고 2초 뒤, 흰 로고가 점으로 쪼개지고
+// 흘러가는 구름 아래에서 점들이 부풀었다 줄며 파란 크로스 스티치 로고(intro-mark2.svg)로 바뀐다
+(function(){
+"use strict";
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var W=200,M=26;                       // 로고 표시 폭(px)과 점이 부풀 여유
+var mark=document.querySelector(".mark"),oldSvg=mark.querySelector("svg");
+var mark2=document.getElementById("mark2"),cv=document.getElementById("morph"),ctx=cv.getContext("2d");
+var NEW_W=333,NEW_H=198,OLD_W=336,OLD_H=197,PITCH=4.75;  // 새 SVG 원본 단위, × 간격
+var s2=W/NEW_W,s1=W/OLD_W,p=PITCH*s2;
+var BW=W+2*M,BH=Math.round(NEW_H*s2)+2*M;
+var oldDots=[],newDots=[],ready=false,waited=false,started=false;
+
+var DPR=Math.min(window.devicePixelRatio||1,3);
+(function(){var dpr=DPR;
+  cv.width=Math.round(BW*dpr);cv.height=Math.round(BH*dpr);cv.style.width=BW+"px";cv.style.height=BH+"px";
+  ctx.setTransform(dpr,0,0,dpr,0,0);})();
+
+// 1) 새 로고: 불러와서 숨겨 둔 채 넣고, × 하나하나의 중심을 점 위치로 쓴다
+var pNew=fetch("intro-mark2.svg").then(function(r){return r.text();}).then(function(txt){
+  mark2.innerHTML=txt;
+  var paths=mark2.querySelectorAll("path");
+  for(var i=0;i<paths.length;i++){var b=paths[i].getBBox(),cx=b.x+b.width/2,cy=b.y+b.height/2;
+    // 점 위치와 함께 실제 × 모양(Path2D)도 보관: 마지막에 SVG와 똑같은 ×를 캔버스에 그린다
+    newDots.push({x:BW/2+(cx-NEW_W/2)*s2,y:BH/2+(cy-NEW_H/2)*s2,cx:cx,cy:cy,path:new Path2D(paths[i].getAttribute("d"))});}
+  return txt;
+});
+// 2) 지금 로고: 그림으로 그려서 같은 간격 격자 중 로고 안에 드는 점을 고른다
+var pOld=new Promise(function(res){
+  var url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(oldSvg)],{type:"image/svg+xml"}));
+  var img=new Image();img.onload=function(){
+    var k=2,c=document.createElement("canvas");c.width=BW*k;c.height=BH*k;var x=c.getContext("2d");
+    var oh=OLD_H*s1;x.drawImage(img,(BW/2-W/2)*k,(BH/2-oh/2)*k,W*k,oh*k);
+    var data=x.getImageData(0,0,c.width,c.height).data;
+    for(var gy=BH/2-Math.ceil(oh/2/p)*p;gy<=BH/2+oh/2;gy+=p)
+      for(var gx=BW/2-Math.ceil(W/2/p)*p;gx<=BW/2+W/2;gx+=p){
+        var ix=Math.round(gx*k),iy=Math.round(gy*k);
+        if(ix>=0&&iy>=0&&ix<c.width&&iy<c.height&&data[(iy*c.width+ix)*4+3]>128)oldDots.push({x:gx,y:gy});
+      }
+    URL.revokeObjectURL(url);res();};
+  img.src=url;
+});
+Promise.all([pNew,pOld]).then(function(){ready=true;go();}).catch(function(e){console.warn("logo morph off:",e);});
+
+// 페이드인이 끝나면 2초 기다렸다가 시작
+oldSvg.addEventListener("animationend",function(){setTimeout(function(){waited=true;go();},2000);},{once:true});
+
+var FIX_M=new URLSearchParams(location.search).get("m");   // 확인용: ?m=초 로 전환 중 특정 시점 고정
+if(FIX_M!==null)waited=true;
+function go(){
+  if(!ready||!waited||started)return; started=true;
+  if(FIX_M!==null){var fe=parseFloat(FIX_M);cv.style.transition=mark.style.transition=mark2.style.transition="none";
+    cv.classList.add("on");if(fe>0)mark.classList.add("off");draw(fe);return;}
+  if(reduce){mark.classList.add("off");mark2.classList.add("on");setTimeout(rise,1200);return;}
+  cv.classList.add("on");mark.classList.add("off");
+  var t0=performance.now();requestAnimationFrame(function f(now){if(draw((now-t0)/1000))requestAnimationFrame(f);});
+}
+
+function clamp01(v){return v<0?0:v>1?1:v;}
+function smooth(v){v=clamp01(v);return v*v*v*(v*(v*6-15)+10);}
+// 흘러가는 구름(점이 부푸는 곳)과, 전환이 지나가는 앞선(왼쪽 → 오른쪽으로 물결치며)
+function cloud(u,v,t){return 0.5+0.5*Math.sin(u*7.0-t*2.4+Math.sin(v*5.0+t*1.2)*1.5)*Math.cos(v*6.0+t*1.7+u*2.0);}
+function front(u,v){return clamp01(0.5+u*0.95+0.16*Math.sin(v*7.0+u*4.0));}
+
+var DOT_A=0.78;
+function draw(e){
+  ctx.clearRect(0,0,BW,BH);
+  var G=clamp01((e-0.35)/2.3);              // 전체 전환 진행도
+  var env=Math.sin(Math.PI*G);              // 중간에 가장 크게 부풂
+  var shrink=smooth(e/0.8);                 // 꽉 찬 로고 → 작은 점
+  var r0=p*0.32,rOld=p*0.62+(r0-p*0.62)*shrink;
+  var i,d,u,v,lp,sw,r;
+  // 흰 점(지금 로고)
+  ctx.fillStyle="#fff";ctx.beginPath();
+  for(i=0;i<oldDots.length;i++){d=oldDots[i];u=(d.x-BW/2)/W;v=(d.y-BH/2)/W;
+    lp=smooth(G*1.5-front(u,v)*0.5);sw=1+1.3*cloud(u,v,e)*env;r=rOld*(1-lp)*sw;
+    if(r>0.05){ctx.moveTo(d.x+r,d.y);ctx.arc(d.x,d.y,r,0,6.2832);}}
+  ctx.fill();
+  // 파란 점(새 로고) → 마지막에 실제 ×로 커짐
+  var X=smooth((e-2.6)/0.6);                // 점 → ×
+  ctx.fillStyle="#3F7FB1";
+  // 점은 속이 꽉 찬 원이라 가는 ×보다 진하게 보인다. 화면에 보이는 진하기를 ×와 맞추려고 살짝 투명하게
+  ctx.globalAlpha=DOT_A;
+  if(X<1){ctx.beginPath();
+    for(i=0;i<newDots.length;i++){d=newDots[i];u=(d.x-BW/2)/W;v=(d.y-BH/2)/W;
+      // 파란 점은 덜 부풀고 크기 상한을 둬서, 서로 붙어 진한 덩어리가 되지 않게(완성된 ×와 같은 밀도로 보이게)
+      lp=smooth(G*1.5-front(u,v)*0.5);sw=1+0.55*cloud(u,v,e)*env;r=Math.min(r0*lp*sw,p*0.4);
+      r*=1-X*X*X;                            // ×가 거의 다 커질 때까지 점을 유지해 빈틈이 안 생기게
+      if(r>0.05){ctx.moveTo(d.x+r,d.y);ctx.arc(d.x,d.y,r,0,6.2832);}}
+    ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  if(X>0){
+    // SVG 안의 × 모양을 그대로, 각자 중심에서 0 → 100% 크기로 키운다
+    var k=s2*(1-(1-X)*(1-X));              // ×는 처음에 빠르게 커진다
+    for(i=0;i<newDots.length;i++){d=newDots[i];
+      ctx.setTransform(DPR*k,0,0,DPR*k,DPR*(d.x-k*d.cx),DPR*(d.y-k*d.cy));ctx.fill(d.path);}
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+  }
+  // 캔버스가 SVG와 똑같아진 순간, 겹치는 시간 없이 한 번에 실제 벡터 로고로 바꾼다
+  if(X>=1){mark2.style.transition="none";mark2.classList.add("on");cv.style.transition="none";cv.classList.remove("on");if(FIX_M===null)setTimeout(rise,HOLD*1000);return false;}
+  return true;
+}
+// ── 3단계: 로고가 커지며 위로 올라가고(svg2 스타일), 텍스트 2줄이 나타난다 ──
+// svg2 = 지금 × 로고를 2.9623배 키워 1920×1080 화면 맨 위(윗부분 153px은 화면 밖)에 둔 것. 색 #8FB8D8, 흐림 3.668
+var TEXT_DY=110;
+// ── progressive blur: 흐림이 다른 5장을 캔버스에 그려 위치별 가중치(합 = 1)로 더해 한 장으로 만든다 ──
+// 브라우저의 겹 합성(mix-blend-mode)을 쓰지 않고 캔버스 안에서 끝내므로, 움직이는 중에도 색 깨짐/줄이 생기지 않는다
+var PB_N=5;
+function loadImg(txt){return new Promise(function(res,rej){
+  var u=URL.createObjectURL(new Blob([txt],{type:"image/svg+xml"})),im=new Image();
+  im.onload=function(){URL.revokeObjectURL(u);res(im);};im.onerror=function(e){URL.revokeObjectURL(u);rej(e);};im.src=u;});}
+// svg 원문을 둘레 여백(padU, 원본 단위)을 두고 다시 감싸고, 흐림(std, 원본 단위)을 건다
+function wrapSvg(txt,vbW,vbH,padU,std,pxW,pxH){
+  var body=txt.replace(/^[\s\S]*?<svg[^>]*>/,"").replace(/<\/svg>\s*$/,"");
+  var f=std>0?'<defs><filter id="pbf" filterUnits="userSpaceOnUse" x="'+(-2*padU)+'" y="'+(-2*padU)+'" width="'+(vbW+4*padU)+'" height="'+(vbH+4*padU)+'" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="'+std+'"/></filter></defs><g filter="url(#pbf)">':"<g>";
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+pxW+'" height="'+pxH+'" viewBox="'+(-padU)+' '+(-padU)+' '+(vbW+2*padU)+' '+(vbH+2*padU)+'" preserveAspectRatio="none">'+f+body+"</g></svg>";
+}
+// 그림 상자(cssW × 비율) 기준 y0(또렷) → y1(가장 흐림, bmax px)로 흐려지는 그림. 결과 캔버스는 사방 pad(css px) 여백 포함
+function pbRender(txt,vbW,vbH,cssW,y0,y1,bmax,pad){
+  var k=cssW/vbW,cssH=vbH*k,padU=pad/k;
+  var pw=Math.round((cssW+2*pad)*DPR),ph=Math.round((cssH+2*pad)*DPR);
+  var out=document.createElement("canvas");out.width=pw;out.height=ph;
+  var o=out.getContext("2d"),n=bmax>0?PB_N-1:0,chain=Promise.resolve();
+  function pos(i){return Math.min(1,Math.max(0,(pad+y0+(y1-y0)*i/n)/(cssH+2*pad)));}
+  function layer(i){return function(){
+    return loadImg(wrapSvg(txt,vbW,vbH,padU,n?bmax*i/n/k:0,pw,ph)).then(function(im){
+      var t=document.createElement("canvas");t.width=pw;t.height=ph;var c=t.getContext("2d");
+      c.drawImage(im,0,0,pw,ph);
+      if(n){
+        var st=[[pos(i),1]];if(i>0)st.push([pos(i-1),0]);if(i<n)st.push([pos(i+1),0]);
+        st.sort(function(a,b){return a[0]-b[0];});
+        var g=c.createLinearGradient(0,0,0,ph);
+        st.forEach(function(q){g.addColorStop(q[0],"rgba(0,0,0,"+q[1]+")");});
+        c.globalCompositeOperation="destination-in";c.fillStyle=g;c.fillRect(0,0,pw,ph);
+      }
+      o.globalCompositeOperation="lighter";o.drawImage(t,0,0);
+      return new Promise(function(r){setTimeout(r,0);});   // 한 장마다 쉬어 가며 그려 화면이 끊기지 않게
+    });};}
+  for(var i=0;i<=n;i++)chain=chain.then(layer(i));
+  return chain.then(function(){return {cv:out,w:cssW,h:cssH,pad:pad};});
+}
+// 위 로고: 아래(타이틀 쪽)는 또렷, 화면 위 끝으로 갈수록 흐려진다
+var TOP_PB=2;                                   // 가장 흐린 곳 = svg2 흐림(3.668) × 2
+// 아래 로고: svg4에 들어 있던 일정한 흐림(10)을 빼고, 위(타이틀 쪽)는 또렷 → 화면 아래 끝으로 갈수록 흐려진다
+// 가장 흐린 곳: 위 로고와 같은 비율로(× 크기 비율 2.332/2.9623 반영) ≈ 5.8. 더 흐리게/또렷하게는 MIR_PB로 조절
+var MIR_PB=1,MIR_BLUR=3.668*2*2.332/2.9623;
+var pMirror=fetch("intro-mirror.svg").then(function(r){return r.text();}).then(function(txt){
+  return txt.replace(/ filter="url\(#filter0_f_[^"]*\)"/,"");
+});
+// 미리 그려 둔 그림들: 위 로고 또렷한 것(#3F7FB1)·흐린 최종(#8FB8D8), 아래 로고. 화면 폭이 바뀌면 다시 그린다
+var C={key:null,top0:null,top1:null,mir:null,text:null},cBusy=null;
+// 그림 전체에 같은 흐림(std css px)을 건 한 장
+function rasterBlur(txt,vbW,vbH,cssW,std,pad){
+  var k=cssW/vbW,cssH=vbH*k,pw=Math.round((cssW+2*pad)*DPR),ph=Math.round((cssH+2*pad)*DPR);
+  return loadImg(wrapSvg(txt,vbW,vbH,pad/k,std/k,pw,ph)).then(function(im){
+    var c=document.createElement("canvas");c.width=pw;c.height=ph;c.getContext("2d").drawImage(im,0,0,pw,ph);
+    return {cv:c,w:cssW,h:cssH,pad:pad};});
+}
+function hex(c){return "#"+c.map(function(v){return ("0"+v.toString(16)).slice(-2);}).join("");}
+function buildCaches(){
+  var sc=S(),key=window.innerWidth+"x"+DPR;
+  if(C.key===key)return Promise.resolve();
+  if(cBusy&&cBusy.key===key)return cBusy.p;
+  var p=Promise.all([pNew,pMirror,pText]).then(function(t){
+    var wF=NEW_W*FINAL.scale*sc,hF=NEW_H*FINAL.scale*sc,bT=FINAL.blur*TOP_PB*sc,padT=Math.ceil(3*bT)+2;
+    var ms=sc*MIR_SIZE,bM=MIR_BLUR*MIR_PB*ms,padM=Math.ceil(3*bM)+2,r={};
+    return pbRender(t[0].replace(/#3F7FB1/gi,hex(INK0)),NEW_W,NEW_H,wF,0,0,0,padT).then(function(a){r.top0=a;
+      return pbRender(t[0].replace(/#3F7FB1/gi,hex(FINAL.ink)),NEW_W,NEW_H,wF,hF,hF*(-FINAL.top)/(NEW_H*FINAL.scale),bT,padT);
+    }).then(function(a){r.top1=a;
+      return pbRender(t[1],MIRROR.w,MIRROR.h,MIRROR.w*ms,0,MIRROR.h*ms,bM,padM);
+    }).then(function(a){r.mir=a;
+      // 타이틀 두 줄: 또렷한 것·흐린 것(같은 여백으로 맞춰서)
+      var tw=1294*sc,padX=Math.ceil(3*TEXT_BLUR)+2,txt=[];
+      return t[2].reduce(function(ch,src,i){return ch.then(function(){
+        return pbRender(src,1294,449,tw,0,0,0,padX).then(function(s0){
+          return rasterBlur(src,1294,449,tw,TEXT_BLUR,padX).then(function(s1){txt[i]={sharp:s0,blur:s1};});});});},Promise.resolve())
+      .then(function(){r.text=txt;});
+    }).then(function(){
+      if(cBusy&&cBusy.key!==key)return;        // 그리는 사이 화면 폭이 또 바뀌었으면 버린다
+      C={key:key,top0:r.top0,top1:r.top1,mir:r.mir,text:r.text};cBusy=null;
+      mirror.innerHTML="";mirror.appendChild(r.mir.cv);
+      if(!texts.length)for(var i=0;i<2;i++){var c=document.createElement("canvas");title3.appendChild(c);texts.push(c);}
+      for(var j=0;j<2;j++){texts[j].width=r.text[j].sharp.cv.width;texts[j].height=r.text[j].sharp.cv.height;texts[j]._a=-1;}
+      if(riseT>=0)riseAt(reduce?99:riseT);
+    });
+  });
+  cBusy={key:key,p:p};
+  return p;
+}
+// 큰 그림을 한 번에 많이 줄이면 × 무늬가 깨진다(모아레). 절반씩 줄인 사본을 만들어 두고 목표 크기에 가장 가까운(크거나 같은) 것에서 그린다
+function mip(o,tw){
+  if(!o.mips){o.mips=[o.cv];var c=o.cv;
+    while(c.width/2>=100){var h=document.createElement("canvas");h.width=Math.round(c.width/2);h.height=Math.round(c.height/2);
+      var x=h.getContext("2d");x.imageSmoothingEnabled=true;x.imageSmoothingQuality="high";x.drawImage(c,0,0,h.width,h.height);o.mips.push(h);c=h;}}
+  var best=o.mips[0];
+  for(var i=1;i<o.mips.length;i++){if(o.mips[i].width>=tw*0.999)best=o.mips[i];else break;}
+  return best;
+}
+// 위 로고를 화면 캔버스에 그린다: 또렷한 그림(1-q)과 흐린 최종 그림(q)을 정확히 더해 섞는다
+var topcv=document.getElementById("topcv"),tctx=topcv.getContext("2d");
+function drawTop(w,cy,q){
+  var W2=Math.round(window.innerWidth*DPR),H2=Math.round(window.innerHeight*DPR);
+  if(topcv.width!==W2||topcv.height!==H2){topcv.width=W2;topcv.height=H2;}
+  tctx.setTransform(1,0,0,1,0,0);tctx.globalCompositeOperation="source-over";tctx.globalAlpha=1;
+  tctx.clearRect(0,0,W2,H2);
+  if(!C.top0)return false;
+  var s=w/C.top1.w,pw=(C.top1.w+2*C.top1.pad)*s,ph=(C.top1.h+2*C.top1.pad)*s;
+  var x=(window.innerWidth/2-pw/2)*DPR,y=(cy-ph/2)*DPR;
+  tctx.imageSmoothingEnabled=true;tctx.imageSmoothingQuality="high";
+  if(q<1){tctx.globalAlpha=1-q;tctx.drawImage(mip(C.top0,pw*DPR),x,y,pw*DPR,ph*DPR);}
+  if(q>0){tctx.globalCompositeOperation="lighter";tctx.globalAlpha=q;tctx.drawImage(mip(C.top1,pw*DPR),x,y,pw*DPR,ph*DPR);}
+  tctx.globalCompositeOperation="source-over";tctx.globalAlpha=1;
+  return true;
+}
+// svg4(intro-mirror.svg) = 로고를 위아래로 뒤집어 2.332배 한 것. 817×320 틀이 화면 맨 아래에 붙고, 틀 안 로고 중심은 (396.8, 261.7)
+var MIRROR={w:817,h:320,cx:396.8,cy:261.7,rise:140};
+var MIR_SIZE=0.98;                              // svg4 크기 대비 아래 로고 크기(1 = svg4 그대로)
+var MIR_CY=136;                                 // 아래 로고 틀 중심이 화면 맨 아래에서 떨어진 거리(1920 기준) — 크기를 바꿔도 그대로
+var mirror=document.getElementById("mirror");
+var HOLD=1.0,RISE=2.4,TEXT_AT=1.5;          // 완성 후 대기, 올라가는 시간, 올라가기 시작 후 텍스트가 나오는 시점(초)
+// TOP_SIZE: svg2 크기 대비 최종 위 로고 크기(1 = svg2 그대로). TOP_CY: 로고 중심의 화면 y(1920 기준) — 크기를 바꿔도 이 중심은 그대로
+var TOP_SIZE=0.98,TOP_CY=119.2;
+var FINAL={scale:2.9623*TOP_SIZE,top:TOP_CY-NEW_H*2.9623*TOP_SIZE/2,ink:[0x8F,0xB8,0xD8],blur:3.668};
+var INK0=[0x3F,0x7F,0xB1];
+var title3=document.getElementById("title3"),texts=[],riseT=-1;
+var pText=fetch("intro-text.svg").then(function(r){return r.text();}).then(function(txt){
+  // 제목·부제를 따로 움직이려고 한 줄씩만 남긴 SVG 원문 두 개로 나눈다
+  var out=[];
+  for(var i=0;i<2;i++){var box=document.createElement("div");box.innerHTML=txt;var sv=box.firstElementChild;
+    var ps=sv.querySelectorAll("path");ps[1-i].remove();out.push(new XMLSerializer().serializeToString(sv));}
+  return out;
+});
+// 타이틀 글자: 또렷한 것과 흐린 것(6px)을 캔버스에 미리 그려 두고, 나타나는 동안 둘을 섞는다(CSS 필터를 쓰지 않는다)
+var TEXT_BLUR=6;
+function drawText(i,a){
+  var T=C.text[i],cvs=texts[i];
+  if(cvs._a===a&&cvs._k===C.key)return;cvs._a=a;cvs._k=C.key;
+  var x=cvs.getContext("2d");x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation="source-over";x.globalAlpha=1;
+  x.clearRect(0,0,cvs.width,cvs.height);
+  if(a>0){
+    if(a<1){x.globalAlpha=a*(1-a);x.drawImage(T.blur.cv,0,0);}
+    x.globalCompositeOperation="lighter";x.globalAlpha=a*a;x.drawImage(T.sharp.cv,0,0);
+    x.globalCompositeOperation="source-over";x.globalAlpha=1;
+  }
+}
+function S(){return window.innerWidth/1920;}  // 1920 기준 디자인을 화면 폭에 맞춘 배율
+function riseAt(e){
+  var sc=S(),q=smooth(e/RISE);
+  var w=200+(NEW_W*FINAL.scale*sc-200)*q;
+  var cy=window.innerHeight/2+((FINAL.top+NEW_H*FINAL.scale/2)*sc-window.innerHeight/2)*q;
+  // 미리 그려 둔 캔버스로 그리고, 그 순간 벡터 로고는 숨긴다(같은 프레임이라 바뀌는 티가 안 난다)
+  if(drawTop(w,cy,q))mark2.style.visibility="hidden";
+  title3.style.width=1294*sc+"px";title3.style.height=449*sc+"px";
+  title3.style.top="calc(50% + "+(TEXT_DY*sc)+"px)";   // 화면 가운데에서 아래로 TEXT_DY px(1920 기준)
+  for(var i=0;i<texts.length&&C.text;i++){
+    var a=smooth((e-TEXT_AT-i*0.5)/1.4);       // 제목 먼저, 부제 0.5초 뒤
+    var T=C.text[i].sharp,k=1294*sc/T.w,st=texts[i].style;   // 다시 그리는 동안엔 있는 그림을 늘려 쓴다
+    st.left=st.top=(-T.pad*k)+"px";st.width=(T.w+2*T.pad)*k+"px";st.height=(T.h+2*T.pad)*k+"px";
+    st.opacity=a>0?1:0;
+    st.transform="translateY("+((1-a)*10).toFixed(2)+"px)";
+    drawText(i,a);
+  }
+  // 아래쪽 뒤집힌 로고: 타이틀과 동시에, 위 로고와 반대로 아래에서 위로 올라오며 커지고 나타난다
+  var m=smooth((e-TEXT_AT)/1.8);
+  var ms=sc*MIR_SIZE;                                  // 틀 중심(MIR_CY)을 기준으로 커지고 줄어든다
+  mirror.style.width=MIRROR.w*ms+"px";
+  mirror.style.left=(window.innerWidth/2-MIRROR.cx*ms)+"px";
+  mirror.style.top=(window.innerHeight-MIR_CY*sc-MIRROR.h*ms/2)+"px";
+  mirror.style.transformOrigin=(MIRROR.cx*ms)+"px "+(MIRROR.cy*ms)+"px";
+  mirror.style.transform="translateY("+((1-m)*MIRROR.rise*sc).toFixed(2)+"px) scale("+(0.88+0.12*m).toFixed(4)+")";
+  mirror.style.opacity=m;
+  if(C.mir){var k=MIRROR.w*ms/C.mir.w,mc=C.mir.cv.style;   // 화면 폭이 바뀌어 다시 그리는 동안엔 있는 그림을 늘려 쓴다
+    mc.width=(C.mir.w+2*C.mir.pad)*k+"px";mc.height=(C.mir.h+2*C.mir.pad)*k+"px";mc.margin=(-C.mir.pad*k)+"px";}
+  return e<TEXT_AT+Math.max(0.5+1.4,1.8);
+}
+function rise(){
+  Promise.all([pText,buildCaches()]).then(function(){
+    var t0=performance.now();
+    requestAnimationFrame(function f(now){riseT=(now-t0)/1000;if(riseAt(reduce?99:riseT))requestAnimationFrame(f);});
+  });
+}
+// 화면 크기가 바뀌면 현재 단계 상태를 다시 맞춘다
+var rzT=0;
+window.addEventListener("resize",function(){
+  if(riseT>=0)riseAt(reduce?99:riseT);
+  clearTimeout(rzT);rzT=setTimeout(buildCaches,250);   // 멈춘 뒤 새 크기로 다시 그린다
+});
+buildCaches();                                        // 로고 전환 전에 미리 그려 둔다
+// 확인용: ?r=초 로 이 단계의 특정 시점 고정
+var FIX_R=new URLSearchParams(location.search).get("r");
+if(FIX_R!==null){Promise.all([pNew,pText,buildCaches()]).then(function(){started=true;
+  mark.style.display="none";cv.style.display="none";mark2.style.transition="none";mark2.classList.add("on");
+  riseT=parseFloat(FIX_R);riseAt(riseT);});}
+})();
+</script>
+</body>
+</html>

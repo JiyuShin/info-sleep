@@ -1,0 +1,118 @@
+const http = require("http");
+const fs = require("fs");
+const path = require("path");
+
+const port = Number(process.env.PORT) || 3000;
+const root = __dirname;
+const publicDir = path.join(root, "public");
+
+const contentTypes = {
+  ".css": "text/css; charset=utf-8",
+  ".html": "text/html; charset=utf-8",
+  ".ico": "image/x-icon",
+  ".jpeg": "image/jpeg",
+  ".jpg": "image/jpeg",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp",
+};
+
+// ── 자동 새로고침: public/ 안 파일(또는 /demo의 index.html)이 바뀌면 열린 페이지가 알아서 다시 불러온다 ──
+const reloadClients = new Set();
+const LIVE_RELOAD_SNIPPET = `<script>
+(function(){var es=new EventSource("/__livereload"),lost=false;
+es.onmessage=function(){location.reload();};
+es.onerror=function(){lost=true;};
+es.onopen=function(){if(lost)location.reload();};   // 서버가 재시작됐다가 다시 연결되면 새로고침
+})();
+</script>`;
+let reloadTimer = null;
+function scheduleReload(file) {
+  clearTimeout(reloadTimer);
+  reloadTimer = setTimeout(() => {
+    console.log(`changed: ${file || "?"} → reload ${reloadClients.size} page(s)`);
+    for (const client of reloadClients) client.write("data: reload\n\n");
+  }, 120);
+}
+fs.watch(publicDir, { recursive: true }, (_event, file) => scheduleReload(file));
+fs.watch(path.join(root, "index.html"), () => scheduleReload("index.html"));
+
+function getFilePath(urlPath) {
+  if (urlPath === "/") return path.join(publicDir, "intro.html");
+  if (urlPath === "/demo" || urlPath === "/demo/") {
+    return path.join(root, "index.html");
+  }
+
+  const relativePath = decodeURIComponent(urlPath).replace(/^\/+/, "");
+  const filePath = path.resolve(publicDir, relativePath);
+  return filePath.startsWith(`${publicDir}${path.sep}`) ? filePath : null;
+}
+
+const server = http.createServer((request, response) => {
+  const url = new URL(request.url, `http://${request.headers.host || "localhost"}`);
+
+  if (url.pathname === "/__livereload") {
+    response.writeHead(200, {
+      "Content-Type": "text/event-stream",
+      "Cache-Control": "no-store",
+      Connection: "keep-alive",
+    });
+    response.write(": connected\n\n");
+    reloadClients.add(response);
+    const ping = setInterval(() => response.write(": ping\n\n"), 25000);
+    request.on("close", () => {
+      clearInterval(ping);
+      reloadClients.delete(response);
+    });
+    return;
+  }
+
+  const filePath = getFilePath(url.pathname);
+
+  if (!filePath) {
+    response.writeHead(403);
+    response.end("Forbidden");
+    return;
+  }
+
+  fs.stat(filePath, (statError, stats) => {
+    if (statError || !stats.isFile()) {
+      response.writeHead(404);
+      response.end("Not Found");
+      return;
+    }
+
+    const contentType =
+      contentTypes[path.extname(filePath).toLowerCase()] ||
+      "application/octet-stream";
+
+    // 개발용 서버라 캐시를 끈다: 바뀐 SVG·HTML이 항상 새로 내려가게
+    const headers = { "Content-Type": contentType, "Cache-Control": "no-store" };
+
+    if (contentType.startsWith("text/html")) {
+      fs.readFile(filePath, "utf8", (readError, html) => {
+        if (readError) {
+          response.writeHead(500);
+          response.end("Read error");
+          return;
+        }
+        const withReload = html.includes("</body>")
+          ? html.replace("</body>", `${LIVE_RELOAD_SNIPPET}\n</body>`)
+          : html + LIVE_RELOAD_SNIPPET;
+        response.writeHead(200, headers);
+        response.end(withReload);
+      });
+      return;
+    }
+
+    response.writeHead(200, headers);
+    fs.createReadStream(filePath).pipe(response);
+  });
+});
+
+server.listen(port, "0.0.0.0", () => {
+  console.log(`Local: http://localhost:${port}`);
+  console.log(`Demo:  http://localhost:${port}/demo`);
+});
