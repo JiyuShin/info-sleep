@@ -105,6 +105,40 @@
     };
   }
 
+  /* 오늘의 운 — 코드가 계산한다 (GPT는 문장으로만 옮긴다) */
+  var LUCKY = {
+    steel: [["베이비블루", "#a9cdf5"], ["페리윙클", "#8f9bea"], ["딥블루", "#2f4fa8"]],
+    intuit: [["라벤더", "#c9b5ee"], ["오키드핑크", "#e39ad0"], ["딥바이올렛", "#6a3aa8"]],
+    gold: [["아이보리골드", "#efdca0"], ["허니골드", "#e8b860"], ["앰버", "#d98a1c"]],
+    low: [["민트", "#a8e6cf"], ["세이지", "#8fb89a"], ["딥포레스트", "#2f6b4f"]]
+  };
+  var CORNER = {gold: [1, 1], steel: [1, -1], intuit: [-1, 1], low: [-1, -1]};
+  function hourWord(h) {
+    h = ((h % 24) + 24) % 24;
+    var lab = h < 6 ? "새벽" : h < 12 ? "오전" : h < 18 ? "오후" : "밤";
+    return {lab: lab, txt: ((h % 12) || 12) + "시"};
+  }
+  function luckyTime(wake) {   // 기상 시각 + 2~5시간
+    var m = toMin(wake), a = Math.floor(m / 60) + 2, b = Math.floor(m / 60) + 5;
+    var x = hourWord(a), y = hourWord(b);
+    return x.lab + " " + x.txt + "~" + (x.lab === y.lab ? "" : y.lab + " ") + y.txt;
+  }
+  function luck(A) {
+    var n = A.n, zd = A.zd, zr = A.zr, items = [];
+    var dp = A.dDeep, rp = A.dRem;
+    function up(v) { return "평소보다 " + Math.abs(v) + "분 " + (v > 0 ? "더 길었어요" : "더 짧았어요"); }
+    if (zd >= 0.3) items.push({good: true, luck: "실행운 상승", use: "몸을 쓰는 일, 미뤄 둔 일 끝내기", basis: "깊은 수면이 " + up(dp)});
+    else if (zd <= -0.3) items.push({luck: "체력운 하락", use: "일정을 빡빡하게 채우지 않기", basis: "깊은 수면이 " + up(dp)});
+    if (zr >= 0.3) items.push({good: true, luck: "아이디어·대화운 상승", use: "기획, 사람 만나기, 연락하기", basis: "렘 수면이 " + up(rp)});
+    else if (zr <= -0.3) items.push({luck: "구설 주의", use: "말이나 메시지에서 생기는 실수 조심", basis: "렘 수면이 " + up(rp)});
+    if (n.wakeCount >= 2) items.push({luck: "집중이 끊기는 운", use: "여러 일을 동시에 벌이지 않기", basis: "밤중에 " + n.wakeCount + "번 깸"});
+    if (n.quality >= 80) items.push({good: true, luck: "전체 운 상승", use: "", basis: "수면 점수 " + n.quality + "점"});
+    else if (n.quality <= 60) items.push({luck: "속도 조절", use: "", basis: "수면 점수 " + n.quality + "점"});
+    var c = CORNER[A.main], dev = (zd * c[0] + zr * c[1]) / Math.SQRT2;
+    var lv = dev < 0.8 ? 0 : dev < 1.8 ? 1 : 2, pick = LUCKY[A.main][lv];
+    return {items: items, lucky_time: luckyTime(n.wake), lucky_color: pick[0], lucky_color_hex: pick[1]};
+  }
+
   /* GPT에 넘길 '오늘의 메모' — 숫자는 여기 있는 것만 쓴다 */
   function memo(A) {
     var n = A.n, pct = function (v) { return Math.round(v * 100); };
@@ -122,12 +156,26 @@
       rem_sleep: diff(A.dRem, A.zr, "렘 수면"),
       total_sleep: hm(n.total),
       wakes: n.wakeCount ? n.wakeCount + "번 (" + n.wakeTimes.map(clockWord).join(", ") + ")" : "한 번도 깨지 않음",
-      sleep_quality: n.quality + "점"
+      sleep_quality: n.quality + "점",
+      good_luck: luck(A).items.filter(function (x) { return x.good; }),
+      caution_luck: luck(A).items.filter(function (x) { return !x.good; }),
+      lucky_time: luck(A).lucky_time,
+      lucky_color: luck(A).lucky_color
     };
   }
 
-  function fallback(A) { return {headline: PAL[A.main].fallback.headline, wellness_fortune: PAL[A.main].fallback.wellness_fortune, source: "fallback"}; }
+  /* GPT를 못 쓸 때의 기본 운세 — 같은 '오늘의 운' 항목으로 코드가 직접 쓴다 */
+  function fallback(A) {
+    var L = luck(A), it = L.items, first = it[0], act = it.filter(function (x) { return x.use; });
+    var a = act[0], b = act[1];
+    var s1 = first ? first.basis + ". 오늘의 운은 '" + first.luck + "'이에요." : "평소와 비슷한 리듬이라 오늘은 무난하게 흘러가는 날이에요.";
+    var s2 = "길한 시간은 " + L.lucky_time + "이에요." + (a ? " 이때 " + a.use + "을 해 보세요." : " 이때 중요한 일을 두면 좋아요.");
+    var s3 = b ? "다만 '" + b.luck + "' 기운이 있으니 " + b.use + "을 마음에 두세요." : "큰 변수 없이 흘러가니 평소 하던 대로 가면 돼요.";
+    var s4 = "행운의 색 " + L.lucky_color + " 하나로 오늘의 기운을 단단히 잡아 보세요.";
+    return {headline: PAL[A.main].fallback.headline, fortune: [s1, s2, s3, s4].join(" "), lucky_time: L.lucky_time,
+      lucky_color: L.lucky_color, lucky_color_hex: L.lucky_color_hex, source: "fallback"};
+  }
 
   return {TYPES: TYPES, PAL: PAL, clamp: clamp, rng: rng, hash: hash, degree: degree, clockWord: clockWord, hm: hm,
-    since: since, ratiosFrom: ratiosFrom, analyse: analyse, memo: memo, fallback: fallback};
+    since: since, ratiosFrom: ratiosFrom, analyse: analyse, memo: memo, luck: luck, fallback: fallback};
 });

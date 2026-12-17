@@ -42,7 +42,11 @@ body.leaving #tint{opacity:0;transition:opacity .35s ease}
 canvas#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas#sky:active{cursor:grabbing}
 svg#leaders{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
-svg#leaders line{stroke:var(--ink);stroke-opacity:.45;stroke-width:1}
+svg#leaders line{stroke:var(--ink);stroke-opacity:.45;stroke-width:1;transition:opacity .9s ease}
+.tag{transition:opacity .9s ease}
+/* 구조 설명(중력 코어·파동 궤도·궤도 이탈)은 처음에 나타나고 10초 뒤 자연스럽게 사라진다 */
+body.labels-gone .tag{opacity:0!important;transition:opacity 1.8s ease}
+body.labels-gone svg#leaders{opacity:0;transition:opacity 1.8s ease}
 .tag{position:fixed;left:0;top:0;z-index:1;pointer-events:none;font-size:12px;line-height:1.45;color:var(--ink);
   border:1px solid var(--line);background:var(--panel);padding:6px 10px;border-radius:4px;white-space:nowrap;
   backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -77,7 +81,36 @@ svg#leaders line{stroke:var(--ink);stroke-opacity:.45;stroke-width:1}
 .profile .avg b{font-family:inherit;font-weight:500;color:inherit;margin:0;font-variant-numeric:tabular-nums}
 
 /* 오늘의 운세 */
+.cam-btn{position:fixed;right:max(16px,4vw);bottom:max(22px,3.3vw);z-index:6;width:calc(54 * 100vw / 1920);min-width:40px;aspect-ratio:66/50;padding:0;border:0;background:none;cursor:pointer;transition:transform .2s,opacity .2s}
+.cam-btn:hover{transform:scale(1.08)}.cam-btn svg{display:block;width:100%;height:100%;overflow:visible}
+.cam-layer{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .35s ease}
+.cam-layer.on .cam-veil{pointer-events:auto}
+body.cam-open .ui *,body.cam-open .np *{pointer-events:none!important}
+.cam-veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(56,56,56,.4),rgba(56,56,56,.8));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px)}
+.cam-layer.on{opacity:1}
+.ui,.np,.tag,svg#leaders{transition:opacity .35s ease}
+body.cam-open .ui,body.cam-open .np,body.cam-open .tag,body.cam-open svg#leaders{opacity:0!important}
+.cam-card{position:relative;width:min(959px,calc(959 * 100vw / 1920 * 1.2),92vw);aspect-ratio:959/618;transform:scale(.96);transition:transform .35s ease;pointer-events:none}
+.cam-layer.on .cam-card{transform:none}
+.cam-card img{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+/* 찍기 전: 로고만 원래 높이 그대로 가로 가운데로 옮겨 둔다. 찍으면 제자리로 돌아가며 글자가 나타난다 */
+.cam-card .c-logo{transform-origin:22.2% 89%;transform:translateX(27.8%);transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.cam-card .c-text{opacity:0;transition:opacity .7s ease}
+.cam-card.shot .c-logo{transform:none}
+.cam-card.shot .c-text{opacity:1;transition-delay:.45s}
+.cam-hole{position:absolute;left:1.82%;top:2.66%;width:96.46%;height:76.7%;border-radius:11% / 17%;overflow:hidden;pointer-events:none}
+.cam-card.shot .cam-hole{pointer-events:auto}   /* 찍은 뒤에는 멈춘 사진이라 돌리지 못하게 막는다 */
+.cam-flash{position:absolute;inset:0;background:#fff;opacity:0}
+.cam-card.shot .cam-flash{animation:camflash .7s ease-out}
+@keyframes camflash{0%{opacity:.85}100%{opacity:0}}
+.cam-shutter{position:absolute;left:14.8%;top:81.6%;width:15%;height:10.4%;border:0;background:none;padding:0;cursor:pointer;pointer-events:none;border-radius:12px}
+.cam-shutter{left:calc(50% - 7%);top:83%;width:14%;height:11%}
+.cam-card:not(.shot) .cam-shutter{pointer-events:auto}
+.cam-card:not(.shot) .c-logo{animation:camPulse 2.4s ease-in-out infinite}
+@keyframes camPulse{0%,100%{opacity:.85}50%{opacity:1}}
+.cam-card.shot .cam-shutter{display:none}
 .side[hidden]{display:none}
+.side{margin-top:calc(100vw * 350 / 1920)}
 .side{grid-column:2;grid-row:1 / span 2;align-self:start;width:340px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;
   border-left:1px solid var(--line);padding-left:18px;scrollbar-width:thin}
 .side h2{margin:0;font-size:21px;line-height:1.35;font-weight:600;word-break:keep-all;text-wrap:balance}
@@ -87,6 +120,7 @@ svg#leaders line{stroke:var(--ink);stroke-opacity:.45;stroke-width:1}
 .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--c,var(--accent));color:var(--ink);
   border-radius:999px;padding:4px 12px;font-weight:500;font-size:13px}
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--accent));display:block}
+.lucky{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.lucky .chip em{font-style:normal;color:var(--dim);font-size:12px}.lucky .chip b{font-weight:600}
 .chip.sub{opacity:.75;font-weight:400}
 .mix{display:flex;flex-direction:column;gap:7px}
 .mix div{display:grid;grid-template-columns:86px 1fr 38px;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
@@ -193,6 +227,22 @@ body.leaving .np{opacity:0;transition:opacity .35s ease}
 <canvas id="sky" aria-label="선택한 밤의 수면 데이터로 만든 입자 천체"></canvas>
 <svg id="leaders" aria-hidden="true"><line id="l0"/><line id="l1"/><line id="l2"/></svg>
 <div class="bottom-fade" aria-hidden="true"></div>
+<button class="cam-btn" id="camBtn" type="button" aria-label="카메라 열기"><svg width="66" height="50" viewBox="0 0 66 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><g clip-path="url(#camClip)"><g filter="url(#camF1)"><path d="M0 8.97721C0 7.26874 1.50877 6.06616 3.01311 6.05728L8.74202 6.02622L9.04377 3.65212C9.08371 3.3193 9.45203 3.14624 9.77597 3.12849L15.4072 3.1418C15.7756 3.1418 16.064 3.49237 16.1084 3.82075L16.4013 6.03953H27.1579L27.6904 2.24097C27.8679 0.971828 28.964 0.168628 30.242 0H50.6416C52.035 0.0976266 53.1621 0.94964 53.3662 2.31641L53.9121 6.02178L62.9292 6.07947C64.4025 6.08835 65.9601 7.53943 65.9601 9.1769L65.9956 46.3904C65.9956 48.0101 64.7309 49.5233 63.0401 49.5233L3.1418 49.541C1.43777 49.5455 0 48.2586 0 46.5146V8.97721ZM55.8823 27.7969C55.8823 19.2946 48.9908 12.3986 40.484 12.3986C31.9771 12.3986 25.0856 19.2901 25.0856 27.7969C25.0856 36.3038 31.9771 43.1953 40.484 43.1953C48.9908 43.1953 55.8823 36.3038 55.8823 27.7969Z" fill="white" fill-opacity="0.45"/></g><g filter="url(#camF2)"><path d="M40.4858 38.6963C46.5467 38.6963 51.4599 33.783 51.4599 27.7222C51.4599 21.6613 46.5467 16.748 40.4858 16.748C34.425 16.748 29.5117 21.6613 29.5117 27.7222C29.5117 33.783 34.425 38.6963 40.4858 38.6963Z" fill="white" fill-opacity="0.45"/></g></g><defs>
+<filter id="camF1" x="-5.12" y="-5.12" width="71.12" height="57.11" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="B"/><feBlend in="SourceGraphic" in2="B" result="shape"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h1"/><feOffset dx="-4.27" dy="-4.27"/><feGaussianBlur stdDeviation="10.67"/><feComposite in2="h1" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.1176 0 0 0 0 0.4784 0 0 0 0 0.5216 0 0 0 1 0"/><feBlend in2="shape" result="e1"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h2"/><feOffset dy="-4.27"/><feGaussianBlur stdDeviation="4.7"/><feComposite in2="h2" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.1176 0 0 0 0 0.2667 0 0 0 0 0.5216 0 0 0 0.55 0"/><feBlend in2="e1" result="e2"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h3"/><feOffset dx="-5.12" dy="-5.12"/><feGaussianBlur stdDeviation="8.54"/><feComposite in2="h3" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.501 0 0 0 0 0.983 0 0 0 0 1 0 0 0 0.45 0"/><feBlend in2="e2" result="e3"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h4"/><feOffset dx="-2.83" dy="-2.83"/><feGaussianBlur stdDeviation="1.71"/><feComposite in2="h4" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 0.6157 0 0 0 0 0.2314 0 0 0 0.45 0"/><feBlend in2="e3" result="e4"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h5"/><feOffset dy="2.44"/><feGaussianBlur stdDeviation="2.44"/><feComposite in2="h5" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.949 0 0 0 0 0.2349 0 0 0 0 1 0 0 0 0.25 0"/><feBlend in2="e4"/></filter>
+<filter id="camF2" x="24.39" y="11.62" width="27.07" height="29.52" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="B"/><feBlend in="SourceGraphic" in2="B" result="shape"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h1"/><feOffset dx="-4.27" dy="-4.27"/><feGaussianBlur stdDeviation="10.67"/><feComposite in2="h1" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.1176 0 0 0 0 0.4784 0 0 0 0 0.5216 0 0 0 1 0"/><feBlend in2="shape" result="e1"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h2"/><feOffset dy="-4.27"/><feGaussianBlur stdDeviation="4.7"/><feComposite in2="h2" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.1176 0 0 0 0 0.2667 0 0 0 0 0.5216 0 0 0 0.55 0"/><feBlend in2="e1" result="e2"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h3"/><feOffset dx="-5.12" dy="-5.12"/><feGaussianBlur stdDeviation="8.54"/><feComposite in2="h3" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.501 0 0 0 0 0.983 0 0 0 0 1 0 0 0 0.45 0"/><feBlend in2="e2" result="e3"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h4"/><feOffset dx="-2.83" dy="-2.83"/><feGaussianBlur stdDeviation="1.71"/><feComposite in2="h4" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 1 0 0 0 0 0.6157 0 0 0 0 0.2314 0 0 0 0.45 0"/><feBlend in2="e3" result="e4"/>
+<feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h5"/><feOffset dy="2.44"/><feGaussianBlur stdDeviation="2.44"/><feComposite in2="h5" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.949 0 0 0 0 0.2349 0 0 0 0 1 0 0 0 0.25 0"/><feBlend in2="e4"/></filter>
+<clipPath id="camClip"><rect width="66" height="49.5455" fill="white"/></clipPath></defs></svg></button>
+<div class="cam-layer" id="camLayer" aria-hidden="true"><div class="cam-veil" id="camVeil"></div><div class="cam-card" id="camCard"><img id="camImg" src="/user-camera.svg" alt="카메라" draggable="false"><img class="c-text" src="/user-camera-text.svg" alt="" draggable="false"><img class="c-logo" src="/user-camera-logo.svg" alt="" draggable="false"><div class="cam-hole"><div class="cam-flash"></div></div><button class="cam-shutter" id="camShutter" type="button" aria-label="천체 찍기"></button></div></div>
+
 <!-- 오른쪽 위: 고른 날짜 + 그 날의 운세 한 문장(svg 알약) 아래에 LP. 재생 중이면 LP가 돈다 -->
 <aside class="np" id="np" aria-live="polite">
   <div class="np-pill" id="npPill" data-t="intuit"><span class="dt" id="npDate"></span><span class="dot">·</span><span class="tx" id="npText"></span></div>
@@ -218,6 +268,7 @@ body.leaving .np{opacity:0;transition:opacity .35s ease}
     <div class="eyebrow" id="nightLabel">오늘의 운세</div>
     <h2 id="headline" aria-live="polite"></h2>
     <p class="fortune" id="fortune"></p>
+    <div class="lucky"><span class="chip"><em>행운의 시간</em><b id="luckyTime"></b></span><span class="chip"><i id="luckyDot"></i><em>행운의 색</em><b id="luckyColor"></b></span></div>
     <div class="typeline" id="typeline"></div>
     <div class="mix" id="mix" aria-label="유형 비율"></div>
     <dl class="strip" id="strip"></dl>
@@ -374,6 +425,7 @@ function start(){
   resize();
   var t0=performance.now(),last=t0,clock=0;
   function frame(now){
+    if(window.__camFrozen){last=now;requestAnimationFrame(frame);return;}
     var dt=Math.min(0.05,(now-last)/1000);last=now;
     clock+=dt*CFG.speed*(reduce?0.15:1);
     if(FIXED_T!==null)clock=FIXED_T*CFG.speed;   // 확인용: ?t=초 로 특정 시점 고정
@@ -733,9 +785,13 @@ function applyTint(A){
     {메인:plan.main.type,메인진하기:TINT_LEVELS[plan.main.level],메인색:plan.main.hex,보조:plan.sub?plan.sub.type:null,보조진하기:plan.sub?TINT_LEVELS[plan.sub.level]:null,보조색:plan.sub?plan.sub.hex:null});
   return plan;
 }
+function showLucky(F){
+  $("luckyTime").textContent=F.lucky_time||"";$("luckyColor").textContent=F.lucky_color||"";
+  $("luckyDot").style.background=F.lucky_color_hex||"transparent";
+}
 function showFortune(F,wait){
   if(A)setPill(A.n.date,F.headline,CAL_COLORS[cur%4]);
-  $("headline").textContent=F.headline;$("fortune").textContent=F.wellness_fortune;
+  $("headline").textContent=F.headline;$("fortune").textContent=F.fortune;showLucky(F);
   $("headline").classList.toggle("wait",!!wait);$("fortune").classList.toggle("wait",!!wait);
 }
 function loadFortune(A){
@@ -901,6 +957,7 @@ fetch("/data/users.json").then(function(r){return r.json();}).then(function(D){
   var want=new URLSearchParams(location.search).get("date")||D.defaultDate,idx=0;
   USER.nights.forEach(function(n,i){if(n.date===want)idx=i;});
   select(idx);
+  setTimeout(function(){document.body.classList.add("labels-gone");},10000);   // 처음 나타나고 10초 뒤 서서히 사라진다
   U.uCoreR.value=target.coreR;U.uCoreDen.value=target.coreDen;U.uOrbW.value=target.orbW;U.uOrbDen.value=target.orbDen;
 });
 
@@ -925,6 +982,7 @@ function place(k,x,y,z,show){
   ln.setAttribute("x1",sx);ln.setAttribute("y1",sy);ln.setAttribute("x2",tx+(sx>tx+tw/2?tw:0));ln.setAttribute("y2",ty+(sy>ty+thh/2?thh:0));
 }
 function frame(now){
+  if(window.__camFrozen){last=now;requestAnimationFrame(frame);return;}
   var dt=Math.min(0.05,(now-last)/1000);last=now;
   var tl=0,th=0,tv=0;
   if(audio.on&&audio.fft){var vals=audio.fft.getValue();
@@ -961,6 +1019,22 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 })();
+(function(){var b=document.getElementById("camBtn"),L=document.getElementById("camLayer");
+  var V=document.getElementById("camVeil"),I=document.getElementById("camImg"),C=document.getElementById("camCard");
+  document.getElementById("camShutter").addEventListener("click",function(){window.__camFrozen=true;C.classList.add("shot");});   // 지금 모습 그대로 멈춘다
+  // 카메라 뷰파인더 자리(원본 959×618 안의 17.4,16.4 ~ 942.3,489.9, 모서리 110)를 블러 막에서 뚫어 뒤의 천체가 그대로 보이게 한다
+  function hole(){
+    var w=innerWidth,h=innerHeight,W=I.clientWidth,H=I.clientHeight;if(!W)return;
+    var k=Math.min(W/959,H/618),cw=959*k,ch=618*k,ox=(w-cw)/2,oy=(h-ch)/2;
+    var x=ox+17.45*k,y=oy+16.42*k,x2=ox+942.3*k,y2=oy+489.85*k,r=110*k;
+    var d="M0 0H"+w+"V"+h+"H0Z M"+(x+r)+" "+y+"H"+(x2-r)+"A"+r+" "+r+" 0 0 1 "+x2+" "+(y+r)+"V"+(y2-r*0.4)+"A"+r*0.4+" "+r*0.4+" 0 0 1 "+(x2-r*0.4)+" "+y2+"H"+(x+r*0.4)+"A"+r*0.4+" "+r*0.4+" 0 0 1 "+x+" "+(y2-r*0.4)+"V"+(y+r)+"A"+r+" "+r+" 0 0 1 "+(x+r)+" "+y+"Z";
+    V.style.clipPath='path(evenodd,"'+d+'")';   // 구멍 안은 클릭이 뒤의 천체로 그대로 전달된다
+  }
+  I.addEventListener("load",hole);addEventListener("resize",hole);
+  function set(o){if(o)hole();document.body.classList.toggle("cam-open",o);if(!o){window.__camFrozen=false;setTimeout(function(){C.classList.remove("shot");},400);}L.classList.toggle("on",o);L.setAttribute("aria-hidden",o?"false":"true");}
+  b.addEventListener("click",function(){set(!L.classList.contains("on"));});
+  V.addEventListener("click",function(){set(false);});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")set(false);});})();
 </script>
 </body>
 </html>
