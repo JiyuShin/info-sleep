@@ -217,5 +217,378 @@
    "lucky_color": "앰버",
    "lucky_color_hex": "#d98a1c"
   }
+ },
+ "kimyeonji:12-14": {
+  "memoHash": "632771c0c0da",
+  "model": "gpt-4o",
+  "at": "2026-12-17T16:29:01.463Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 14일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 13
+    },
+    {
+     "type": "강철 체력",
+     "percent": 33
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 15
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 39
+    }
+   ],
+   "main_type": "방전 주의보 39%",
+   "mixed_type": "강철 체력 33%",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 1,
+    "direction": "평소보다 적음",
+    "strength": "살짝",
+    "phrase": "평소보다 1분 더 짧은 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 13,
+    "direction": "평소보다 적음",
+    "strength": "뚜렷",
+    "phrase": "평소보다 13분 더 짧은 렘 수면"
+   },
+   "total_sleep": "7시간 37분",
+   "wakes": "1번 (새벽 3시경)",
+   "sleep_quality": "76점",
+   "good_luck": [],
+   "caution_luck": [
+    {
+     "luck": "구설 주의",
+     "use": "말이나 메시지에서 생기는 실수 조심",
+     "basis": "렘 수면이 평소보다 13분 더 짧았어요"
+    }
+   ],
+   "lucky_time": "오전 8시~11시",
+   "lucky_color": "민트"
+  },
+  "result": {
+   "headline": "사소한 실수에도 흔들리지 않는 날",
+   "fortune": "평소 리듬이 안정적인 날이에요. 길한 시간은 오전 8시~11시, 이때 중요한 이메일을 보내거나 약속을 잡으면 좋아요. 다만 렘 수면이 평소보다 13분 짧아 말이나 메시지에서 생기는 실수를 조심해야 하니, 중요한 문서는 한 번 더 읽고 보내세요. 행운의 색 민트를 활용하면 마음이 차분해질 거예요.",
+   "lucky_time": "오전 8시~11시",
+   "lucky_color": "민트",
+   "lucky_color_hex": "#a8e6cf"
+  }
+ },
+ "kimyeonji:12-13": {
+  "memoHash": "d56216c199cb",
+  "model": "gpt-4o",
+  "at": "2026-12-17T16:29:01.577Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 13일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 2
+    },
+    {
+     "type": "강철 체력",
+     "percent": 8
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 16
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 75
+    }
+   ],
+   "main_type": "방전 주의보 75%",
+   "mixed_type": "없음",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 8,
+    "direction": "평소보다 적음",
+    "strength": "압도적",
+    "phrase": "평소보다 8분 더 짧은 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 20,
+    "direction": "평소보다 적음",
+    "strength": "압도적",
+    "phrase": "평소보다 20분 더 짧은 렘 수면"
+   },
+   "total_sleep": "7시간 55분",
+   "wakes": "3번 (새벽 2시경, 새벽 3시경, 새벽 5시경)",
+   "sleep_quality": "66점",
+   "good_luck": [],
+   "caution_luck": [
+    {
+     "luck": "체력운 하락",
+     "use": "일정을 빡빡하게 채우지 않기",
+     "basis": "깊은 수면이 평소보다 8분 더 짧았어요"
+    },
+    {
+     "luck": "구설 주의",
+     "use": "말이나 메시지에서 생기는 실수 조심",
+     "basis": "렘 수면이 평소보다 20분 더 짧았어요"
+    },
+    {
+     "luck": "집중이 끊기는 운",
+     "use": "여러 일을 동시에 벌이지 않기",
+     "basis": "밤중에 3번 깸"
+    }
+   ],
+   "lucky_time": "오전 9시~오후 12시",
+   "lucky_color": "딥포레스트"
+  },
+  "result": {
+   "headline": "작은 실수도 큰 배움이 되는 날",
+   "fortune": "오늘은 평소 리듬이 안정적인 날이에요. 길한 시간은 오전 9시~오후 12시, 이때 집중이 필요한 일들을 시작해보세요. 체력운 하락이 있으니 일정을 빡빡하게 채우지 말고, 구설 주의가 필요하니 말이나 메시지에서 실수가 없도록 한 번 더 확인하세요. 행운의 색 딥포레스트를 활용하면 작은 에너지도 효과적으로 쓸 수 있을 거예요.",
+   "lucky_time": "오전 9시~오후 12시",
+   "lucky_color": "딥포레스트",
+   "lucky_color_hex": "#2f6b4f"
+  }
+ },
+ "kimyeonji:12-15": {
+  "memoHash": "268c0fa4b180",
+  "model": "gpt-4o",
+  "at": "2026-12-17T16:33:54.002Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 15일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 4
+    },
+    {
+     "type": "강철 체력",
+     "percent": 15
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 17
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 64
+    }
+   ],
+   "main_type": "방전 주의보 64%",
+   "mixed_type": "없음",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 5,
+    "direction": "평소보다 적음",
+    "strength": "압도적",
+    "phrase": "평소보다 5분 더 짧은 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 17,
+    "direction": "평소보다 적음",
+    "strength": "압도적",
+    "phrase": "평소보다 17분 더 짧은 렘 수면"
+   },
+   "total_sleep": "7시간 53분",
+   "wakes": "2번 (새벽 2시경, 새벽 4시경)",
+   "sleep_quality": "72점",
+   "good_luck": [],
+   "caution_luck": [
+    {
+     "luck": "체력운 하락",
+     "use": "일정을 빡빡하게 채우지 않기",
+     "basis": "깊은 수면이 평소보다 5분 더 짧았어요"
+    },
+    {
+     "luck": "구설 주의",
+     "use": "말이나 메시지에서 생기는 실수 조심",
+     "basis": "렘 수면이 평소보다 17분 더 짧았어요"
+    },
+    {
+     "luck": "집중이 끊기는 운",
+     "use": "여러 일을 동시에 벌이지 않기",
+     "basis": "밤중에 2번 깸"
+    }
+   ],
+   "lucky_time": "오전 9시~오후 12시",
+   "lucky_color": "세이지"
+  },
+  "result": {
+   "headline": "마음을 가볍게 유지해야 할 날",
+   "fortune": "평소보다 5분 더 짧은 깊은 수면과 17분 더 짧은 렘 수면 덕분에 오늘은 평소 리듬이 안정적인 날은 아니에요. 길한 시간은 오전 9시~오후 12시, 이때는 가벼운 일정을 소화하며 몸과 마음을 정비해 보세요. 체력운 하락과 구설 주의, 집중이 끊기는 운이 함께하니, 일정을 빡빡하게 채우지 말고 중요한 메시지는 한 번 더 읽고 보내는 것이 좋겠습니다. 행운의 색 세이지를 옷이나 소품에 활용하여 하루의 균형을 찾아보세요.",
+   "lucky_time": "오전 9시~오후 12시",
+   "lucky_color": "세이지",
+   "lucky_color_hex": "#8fb89a"
+  }
+ },
+ "kimyeonji:12-11": {
+  "memoHash": "c638411fa016",
+  "model": "gpt-4o",
+  "at": "2026-12-17T16:36:54.843Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 11일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 70
+    },
+    {
+     "type": "강철 체력",
+     "percent": 3
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 25
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 1
+    }
+   ],
+   "main_type": "황금 활력 70%",
+   "mixed_type": "번뜩이는 직관 25%",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 4,
+    "direction": "평소보다 많음",
+    "strength": "뚜렷",
+    "phrase": "평소보다 4분 더 긴 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 32,
+    "direction": "평소보다 많음",
+    "strength": "압도적",
+    "phrase": "평소보다 32분 더 긴 렘 수면"
+   },
+   "total_sleep": "11시간",
+   "wakes": "2번 (새벽 2시경, 새벽 5시경)",
+   "sleep_quality": "82점",
+   "good_luck": [
+    {
+     "good": true,
+     "luck": "실행운 상승",
+     "use": "몸을 쓰는 일, 미뤄 둔 일 끝내기",
+     "basis": "깊은 수면이 평소보다 4분 더 길었어요"
+    },
+    {
+     "good": true,
+     "luck": "아이디어·대화운 상승",
+     "use": "기획, 사람 만나기, 연락하기",
+     "basis": "렘 수면이 평소보다 32분 더 길었어요"
+    },
+    {
+     "good": true,
+     "luck": "전체 운 상승",
+     "use": "",
+     "basis": "수면 점수 82점"
+    }
+   ],
+   "caution_luck": [
+    {
+     "luck": "집중이 끊기는 운",
+     "use": "여러 일을 동시에 벌이지 않기",
+     "basis": "밤중에 2번 깸"
+    }
+   ],
+   "lucky_time": "오후 12시~3시",
+   "lucky_color": "앰버"
+  },
+  "result": {
+   "headline": "활력 넘치는 하루로 운이 함께하는 날",
+   "fortune": "오늘은 깊은 수면이 평소보다 4분 더 긴 덕분에 실행운이 상승하여, 몸을 쓰는 일이든 미뤄 둔 일이든 힘이 실려요. 길한 시간은 오후 12시~3시, 이때 사람들과의 만남이나 기획을 시작하면 좋은 기운이 따를 거예요. 다만 밤중에 두 번 깬 영향으로 집중이 끊기는 운이 있을 수 있으니 여러 일을 동시에 벌이지 않도록 주의하세요. 행운의 색 앰버를 활용하면 오늘의 기운을 더욱 북돋울 수 있습니다.",
+   "lucky_time": "오후 12시~3시",
+   "lucky_color": "앰버",
+   "lucky_color_hex": "#d98a1c"
+  }
+ },
+ "kimyeonji:12-12": {
+  "memoHash": "b35f3d09ae2e",
+  "model": "gpt-4o",
+  "at": "2026-12-17T16:36:56.670Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 12일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 54
+    },
+    {
+     "type": "강철 체력",
+     "percent": 7
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 35
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 4
+    }
+   ],
+   "main_type": "황금 활력 54%",
+   "mixed_type": "번뜩이는 직관 35%",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 2,
+    "direction": "평소보다 많음",
+    "strength": "뚜렷",
+    "phrase": "평소보다 2분 더 긴 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 25,
+    "direction": "평소보다 많음",
+    "strength": "압도적",
+    "phrase": "평소보다 25분 더 긴 렘 수면"
+   },
+   "total_sleep": "10시간 7분",
+   "wakes": "2번 (새벽 2시경, 새벽 5시경)",
+   "sleep_quality": "80점",
+   "good_luck": [
+    {
+     "good": true,
+     "luck": "실행운 상승",
+     "use": "몸을 쓰는 일, 미뤄 둔 일 끝내기",
+     "basis": "깊은 수면이 평소보다 2분 더 길었어요"
+    },
+    {
+     "good": true,
+     "luck": "아이디어·대화운 상승",
+     "use": "기획, 사람 만나기, 연락하기",
+     "basis": "렘 수면이 평소보다 25분 더 길었어요"
+    },
+    {
+     "good": true,
+     "luck": "전체 운 상승",
+     "use": "",
+     "basis": "수면 점수 80점"
+    }
+   ],
+   "caution_luck": [
+    {
+     "luck": "집중이 끊기는 운",
+     "use": "여러 일을 동시에 벌이지 않기",
+     "basis": "밤중에 2번 깸"
+    }
+   ],
+   "lucky_time": "오전 11시~오후 2시",
+   "lucky_color": "허니골드"
+  },
+  "result": {
+   "headline": "아이디어와 실행이 함께 빛나는 날",
+   "fortune": "평소보다 2분 더 긴 깊은 수면 덕분에 몸을 쓰는 일이나 미뤄 둔 일을 끝내는데 실행운이 상승하는 날이에요. 길한 시간은 오전 11시~오후 2시, 이때 기획하거나 사람과 만나면 아이디어와 대화운이 실릴 거예요. 다만 새벽에 두 번 깬 탓에 집중이 끊기는 운이 있어 여러 일을 동시에 벌이지 않도록 주의하세요. 허니골드 색상을 활용하면 오늘의 전체 운이 더욱 빛날 거예요.",
+   "lucky_time": "오전 11시~오후 2시",
+   "lucky_color": "허니골드",
+   "lucky_color_hex": "#e8b860"
+  }
  }
 }

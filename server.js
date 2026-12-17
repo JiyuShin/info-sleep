@@ -2,6 +2,7 @@ const http = require("http");
 const fs = require("fs");
 const path = require("path");
 const { getFortune } = require("./lib/fortune");
+const { recast } = require("./lib/recast");
 
 const port = Number(process.env.PORT) || 3000;
 const root = __dirname;
@@ -45,7 +46,10 @@ function scheduleReload(file) {
     for (const client of reloadClients) client.write("data: reload\n\n");
   }, 120);
 }
-fs.watch(publicDir, { recursive: true }, (_event, file) => scheduleReload(file));
+fs.watch(publicDir, { recursive: true }, (_event, file) => {
+  if (file && /^(recast([\\/]|$)|public$)/.test(file)) return;   // 재주조 결과 저장은 새로고침 사유가 아니다
+  scheduleReload(file);
+});
 fs.watch(path.join(root, "index.html"), () => scheduleReload("index.html"));
 fs.watch(path.join(dataDir, "users.json"), () => scheduleReload("data/users.json"));
 
@@ -110,6 +114,35 @@ const server = http.createServer((request, response) => {
         ({ status, body } = await getFortune(readUsers(), String(id || ""), String(date || "")));
       } catch (error) {
         console.error("[fortune]", error.message);
+        status = 400;
+        body = { error: "bad request" };
+      }
+      response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      response.end(JSON.stringify(body));
+    });
+    return;
+  }
+
+  // 재주조(GPT 이미지 편집): POST /api/recast {id, date, ratios, image(PNG data URL)}
+  if (url.pathname === "/api/recast") {
+    if (request.method !== "POST") {
+      response.writeHead(405, { Allow: "POST" });
+      response.end();
+      return;
+    }
+    let raw = "";
+    request.on("data", (chunk) => {
+      raw += chunk;
+      if (raw.length > 16 * 1024 * 1024) request.destroy();
+    });
+    request.on("end", async () => {
+      let status = 500;
+      let body = { error: "server error" };
+      try {
+        const { id, date, image } = JSON.parse(raw || "{}");
+        ({ status, body } = await recast(readUsers(), { id: String(id || ""), date: String(date || ""), image }));
+      } catch (error) {
+        console.error("[recast]", error.message);
         status = 400;
         body = { error: "bad request" };
       }
