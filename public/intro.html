@@ -78,6 +78,24 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 .lg-btn{position:relative;overflow:hidden;box-sizing:border-box;width:100%;margin:0;border-radius:16px;border:1px solid rgba(123,165,146,.7);background:#fff;
   padding:10px 12px;font:inherit;font-size:14px;line-height:20px;font-weight:600;cursor:pointer;transition:background-color .15s}
 .lg-go{color:#484848;box-shadow:0 18px 55px rgba(15,23,42,.12)}
+.welcome,.mission{position:fixed;left:50%;top:50%;z-index:6;display:block;height:auto;transform:translate(-50%,-50%);opacity:0;visibility:hidden;pointer-events:none;user-select:none}
+.deck{position:fixed;inset:0;z-index:7;pointer-events:none;visibility:hidden}
+/* 카드 한 장 = 유리판(진짜 배경 흐림) + 아래 버튼 유리 + 사진·글자(SVG). 부모에 opacity를 걸면 배경 흐림이 끊기므로 각 층에 따로 건다 */
+.deck-slide{position:absolute;left:0;top:0;width:600px;height:898px;transform-origin:0 0}
+.dk-glass{position:absolute;left:5px;top:6px;width:572px;height:786px;border-radius:60.7494px;
+  background:linear-gradient(to bottom,rgba(153,153,153,0) 0%,rgba(255,255,255,.5) 100%);
+  box-shadow:5px 4px 10px rgba(0,0,0,.15);-webkit-backdrop-filter:blur(24px) saturate(1.15);backdrop-filter:blur(24px) saturate(1.15)}
+.dk-btn{position:absolute;left:163px;top:821px;width:261px;height:58px;border-radius:29px;
+  background:linear-gradient(to right,rgba(255,255,255,.2) 0%,rgba(193,200,223,.2) 50%,rgba(152,210,255,.2) 100%);
+  box-shadow:inset -6px -6px 10px rgba(63,127,176,.45),inset 0 -2px 4px rgba(201,255,227,.4);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.dk-content{position:absolute;left:0;top:0;width:600px;height:898px;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.deck-arrow{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent;will-change:transform,opacity}
+.deck-arrow svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .25s cubic-bezier(.22,1,.36,1)}
+.deck-arrow circle{transition:fill-opacity .25s ease}
+.deck-arrow:hover circle{fill-opacity:.2}
+.deck-arrow:active svg{transform:scale(.93)}
+.deck-arrow:focus-visible{outline:2px solid rgba(255,255,255,.7);outline-offset:4px;border-radius:50%}
 .lg-google{display:inline-flex;align-items:center;justify-content:center;color:#020617;box-shadow:0 18px 55px rgba(15,23,42,.10)}
 </style>
 </head>
@@ -105,6 +123,15 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 <div class="veil" id="veil" aria-hidden="true"></div>
 <div class="card" id="card"><div class="card-glass" id="cardGlass"></div><div class="card-scroll" id="cardScroll" tabindex="0" aria-label="Sleep Fortune 이용 약관"></div><div class="card-thumb" id="cardThumb"></div><div class="card-media" id="cardMedia" aria-hidden="true"><video class="card-video" id="cardVideo" src="video/01.mp4" muted playsinline preload="auto"></video><video class="card-video" id="cardVideo2" muted playsinline preload="auto"></video></div></div>
 <div class="title3" id="title3" role="img" aria-label="Sleep Fortune — A place where your sleep turns into tomorrow’s fortune."></div>
+<img class="welcome" id="welcome" src="intro-welcome.svg" alt="Sleep Fortune 로그인 성공!" role="status">
+<img class="mission" id="mission" src="intro-mission.svg" alt="Today's Mission" role="status">
+<div class="deck" id="deck" role="region" aria-roledescription="carousel" aria-label="오늘의 카드" aria-hidden="true">
+<div class="deck-slide"><div class="dk-glass"></div><div class="dk-btn"></div><img class="dk-content" src="cards/card1.svg" alt="카드 1 / 3" draggable="false"></div>
+<div class="deck-slide"><div class="dk-glass"></div><div class="dk-btn"></div><img class="dk-content" src="cards/card2.svg" alt="카드 2 / 3" draggable="false"></div>
+<div class="deck-slide"><div class="dk-glass"></div><div class="dk-btn"></div><img class="dk-content" src="cards/card3.svg" alt="카드 3 / 3" draggable="false"></div>
+<button class="deck-arrow" id="deckPrev" type="button" aria-label="이전 카드"><svg viewBox="614 379 106 106" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="deckShL" x="614.372" y="379.447" width="105.511" height="105.511" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dx="4.62766" dy="3.70213"/><feGaussianBlur stdDeviation="4.62766"/><feComposite in2="hardAlpha" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/><feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/><feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/></filter></defs><g filter="url(#deckShL)"><circle cx="662.5" cy="428.5" r="43.5" fill="white" fill-opacity="0.1" shape-rendering="crispEdges"/></g><path transform="translate(1325 0) scale(-1 1)" d="M643.332 430.001H680.665M661.999 448.667L680.665 430.001L661.999 411.334" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg></button>
+<button class="deck-arrow" id="deckNext" type="button" aria-label="다음 카드"><svg viewBox="614 379 106 106" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="deckShR" x="614.372" y="379.447" width="105.511" height="105.511" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dx="4.62766" dy="3.70213"/><feGaussianBlur stdDeviation="4.62766"/><feComposite in2="hardAlpha" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/><feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/><feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/></filter></defs><g filter="url(#deckShR)"><circle cx="662.5" cy="428.5" r="43.5" fill="white" fill-opacity="0.1" shape-rendering="crispEdges"/></g><path d="M643.332 430.001H680.665M661.999 448.667L680.665 430.001L661.999 411.334" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg></button>
+</div>
 <div class="login" id="login" aria-hidden="true"><div class="login-card" id="loginCard">
   <form id="loginForm" novalidate>
     <label class="lg-field"><svg class="lg-ico" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
@@ -693,10 +720,83 @@ var outStart=0,outOn=false,outTimer=0,FIX_O=new URLSearchParams(location.search)
 var login=document.getElementById("login"),loginCard=document.getElementById("loginCard");
 var LOGIN_SIZE=1.35;            // 로그인 카드 배율(원본 컴포넌트 448px 폭 기준, 1920 화면)
 var LOGIN_DY=20;                // 화면 정가운데에서 아래로(1920 기준 px)
+// ── 로그인한 뒤: 로그인 카드가 사라지고, 화면 전체에 블러 막(흐림 30 + 아래로 짙어지는 #383838, 최대 0.8)이 깔린 뒤
+//    정가운데에 안내 글자(intro-welcome.svg, 525×45)가 나타난다 ──
+var WELCOME={w:525,h:45,size:0.9};
+// 그다음 안내 글자가 사라지고 같은 자리에 오늘의 미션(intro-mission.svg, 1013×212)이 나타난다
+var MISSION={w:1013,h:212,size:0.9};
+var mission=document.getElementById("mission");
+var welcome=document.getElementById("welcome"),doneOn=false,doneStart=0,FIX_D=new URLSearchParams(location.search).get("d");
+function doneT(){if(FIX_D!==null)return parseFloat(FIX_D);return doneOn?(performance.now()-doneStart)/1000:-1;}
+function done(){var u=doneT();if(u<0)return {a:0,b:0,w:0,wo:0,m:0,mo:0,c:0};
+  return {a:easeIO(u/0.6),            // 로그인 카드: 0 ~ 0.6초 동안 살짝 작아지며 사라짐
+          b:easeIO((u-0.3)/1.2),      // 블러 막: 0.3 ~ 1.5초 동안 흐림·어두운 막이 0에서 차오름
+          w:easeOut((u-1.4)/1.0),     // 글자: 1.4 ~ 2.4초 동안 아래에서 살짝 올라오며 나타남
+          wo:easeIO((u-3.6)/0.6),     // 글자: 1.2초 머문 뒤 3.6 ~ 4.2초 동안 살짝 위로 가며 사라짐
+          m:easeOut((u-4.1)/1.0),     // 미션: 4.1 ~ 5.1초 동안 아래에서 살짝 올라오며 나타남
+          mo:easeIO((u-7.3)/0.7),     // 미션: 2.2초 머문 뒤 7.3 ~ 8.0초 동안 살짝 위로 가며 사라짐
+          c:easeOut((u-7.8)/1.2)};    // 카드: 7.8 ~ 9.0초 동안 아래에서 살짝 올라오며 나타남
+}
+function loginSuccess(){
+  if(doneOn)return;
+  doneOn=true;doneStart=performance.now();
+  login.style.pointerEvents="none";if(document.activeElement)document.activeElement.blur();
+  (function f(){var sc=S();infoAt(riseT,sc);applyOutro(sc);if(doneT()<9.1)requestAnimationFrame(f);})();
+}
+// ── 카드 덱: 미션 글자가 사라진 뒤 정가운데에 정보 카드(intro-card1.svg)가 나타나고,
+//    오른쪽·왼쪽 화살표로 3장 사이를 오간다. 위치는 스프링으로 움직여 연달아 눌러도 끊기지 않는다 ──
+var CARD={size:0.9,cx:291,cy:442.5,arrowX:662.5,arrowY:428.5,arrowBox:106,gap:700};
+var deck=document.getElementById("deck"),deckCards=[].slice.call(deck.querySelectorAll(".deck-slide"));
+function deckEase(a,b,x){x=clamp01((x-a)/(b-a));return x*x*(3-2*x);}
+var deckPrev=document.getElementById("deckPrev"),deckNext=document.getElementById("deckNext");
+var NCARD=deckCards.length,deckTarget=0,deckP=0,deckV=0,deckRaf=0,deckLast=0;
+function deckDraw(sc,D){
+  D=D||done();
+  var c=D.c,W=window.innerWidth,H=window.innerHeight,k=sc*CARD.size;
+  deck.style.visibility=c>0?"visible":"hidden";
+  var on=c>0.6;deck.setAttribute("aria-hidden",on?"false":"true");
+  // 카드는 1920 기준 좌표 그대로 두고 배율만 곱한다(글자·사진은 SVG라 어떤 배율에서도 선명)
+  var x0=W/2-CARD.cx*k,y0=H/2-CARD.cy*k+(1-c)*18*sc;
+  for(var i=0;i<NCARD;i++){
+    var d=i-deckP,ad=Math.abs(d),el=deckCards[i];
+    var op=c*(1-deckEase(0.45,1,ad));                  // 넘기는 도중에는 두 장 모두 또렷하고, 화면 밖으로 갈수록 사라진다
+    el.style.visibility=op>0.001?"visible":"hidden";
+    for(var j=0;j<3;j++)el.children[j].style.opacity=op.toFixed(4);
+    el.style.transform="translate3d("+(x0+d*CARD.gap*sc).toFixed(2)+"px,"+y0.toFixed(2)+"px,0) scale("+k.toFixed(5)+")";
+  }
+  // 화살표는 가운데 카드 옆에 머물고, 끝 카드에서는 그쪽 화살표가 서서히 사라진다
+  var aw=CARD.arrowBox*k,ax=(CARD.arrowX-CARD.cx)*k,ay=H/2+(CARD.arrowY-CARD.cy)*k;
+  var mv=Math.abs(deckP-Math.round(deckP)),dip=1-0.6*deckEase(0,0.25,mv);   // 넘기는 동안 화살표는 살짝 흐려져 카드와 겹쳐도 거슬리지 않게
+  var nA=c*dip*clamp01((NCARD-1)-deckP),pA=c*dip*clamp01(deckP);
+  [[deckNext,W/2+ax,nA,deckTarget<NCARD-1],[deckPrev,W/2-ax,pA,deckTarget>0]].forEach(function(a){
+    var b=a[0];b.style.width=b.style.height=aw+"px";
+    b.style.transform="translate3d("+(a[1]-aw/2).toFixed(2)+"px,"+(ay-aw/2).toFixed(2)+"px,0)";
+    b.style.opacity=a[2].toFixed(4);b.style.visibility=a[2]>0.001?"visible":"hidden";
+    b.style.pointerEvents=on&&a[3]?"auto":"none";b.tabIndex=on&&a[3]?0:-1;
+  });
+}
+function deckStep(now){
+  var dt=Math.min(0.05,(now-deckLast)/1000||0.016);deckLast=now;
+  var w=10;                                            // 임계 감쇠 스프링(튀지 않고 부드럽게 멈춤)
+  deckV+=(w*w*(deckTarget-deckP)-2*w*deckV)*dt;deckP+=deckV*dt;
+  if(Math.abs(deckTarget-deckP)<0.0005&&Math.abs(deckV)<0.001){deckP=deckTarget;deckV=0;deckRaf=0;}
+  else deckRaf=requestAnimationFrame(deckStep);
+  deckDraw(S());
+}
+function deckGo(i){
+  i=Math.max(0,Math.min(NCARD-1,i));if(i===deckTarget)return;
+  deckTarget=i;
+  if(!deckRaf){deckLast=performance.now();deckRaf=requestAnimationFrame(deckStep);}
+}
+deckNext.addEventListener("click",function(){deckGo(deckTarget+1);});
+deckPrev.addEventListener("click",function(){deckGo(deckTarget-1);});
+addEventListener("keydown",function(e){
+  if(done().c<0.6)return;
+  if(e.key==="ArrowRight")deckGo(deckTarget+1);else if(e.key==="ArrowLeft")deckGo(deckTarget-1);
+});
 // ── 로그인 동작(보내 준 컴포넌트와 같게) ──
 var LOGIN_STORAGE_KEY="isLoggedIn";
 var GOOGLE_CLIENT_ID="";        // 구글 로그인을 쓰려면 OAuth 클라이언트 ID를 넣는다(비어 있으면 안내 문구만 뜬다)
-var LOGIN_NEXT="/demo";         // 로그인 뒤 이동할 곳
 var lgForm=document.getElementById("loginForm"),lgEmail=document.getElementById("lgEmail"),lgPw=document.getElementById("lgPw"),
     lgEye=document.getElementById("lgEye"),lgErr=document.getElementById("lgErr"),lgGoogle=document.getElementById("lgGoogle"),googleReady=false;
 function lgError(msg){lgErr.textContent=msg||"";lgErr.hidden=!msg;placeLogin();}
@@ -711,7 +811,7 @@ lgForm.addEventListener("submit",function(ev){
   ev.preventDefault();lgError("");
   if(!lgEmail.value.trim()||!lgPw.value.trim()){lgError("Please enter your email and password.");return;}
   try{localStorage.setItem(LOGIN_STORAGE_KEY,"true");}catch(e){}
-  location.href=LOGIN_NEXT;
+  loginSuccess();
 });
 lgEye.addEventListener("click",function(){
   var show=lgPw.type==="password";lgPw.type=show?"text":"password";
@@ -731,7 +831,7 @@ lgGoogle.addEventListener("click",function(){
           if(!pf||!pf.sub){lgError("Invalid Google account response.");return;}
           try{localStorage.setItem(LOGIN_STORAGE_KEY,"true");
             localStorage.setItem("googleAuthProfile",JSON.stringify({sub:pf.sub,email:pf.email||"",name:pf.name||"",picture:pf.picture||""}));}catch(e){}
-          location.href=LOGIN_NEXT;
+          loginSuccess();
         })
         .catch(function(e){lgError(e&&e.message==="verify"?"Google account verification failed.":"Google sign-in failed. Please try again.");});
     }}).requestAccessToken();
@@ -776,8 +876,18 @@ function applyOutro(sc){
   title3.style.transform=O.t>0?"translate(-50%,-50%) translateY("+dy.toFixed(2)+"px) scale("+k.toFixed(5)+")":"";
   // 로그인 카드: 1920 기준 크기를 화면 폭에 맞춘다
   loginCard.style.zoom=sc*LOGIN_SIZE;placeLogin();
-  login.style.visibility=O.g>0?"visible":"hidden";login.style.opacity=O.g.toFixed(4);
-  loginCard.style.transform=O.g>=1?"none":"translateX("+((1-O.g)*12).toFixed(2)+"px)";
+  var D=done(),lo=O.g*(1-D.a);
+  login.style.visibility=lo>0?"visible":"hidden";login.style.opacity=lo.toFixed(4);
+  loginCard.style.transform=D.a>0?"scale("+(1-0.03*D.a).toFixed(5)+")":O.g>=1?"none":"translateX("+((1-O.g)*12).toFixed(2)+"px)";
+  welcome.style.width=WELCOME.w*WELCOME.size*sc+"px";
+  var wa=D.w*(1-D.wo);
+  welcome.style.visibility=wa>0?"visible":"hidden";welcome.style.opacity=wa.toFixed(4);
+  welcome.style.transform="translate(-50%,-50%) translateY("+(((1-D.w)*10-D.wo*10)*sc).toFixed(2)+"px)";
+  mission.style.width=MISSION.w*MISSION.size*sc+"px";
+  var ma=D.m*(1-D.mo);
+  mission.style.visibility=ma>0?"visible":"hidden";mission.style.opacity=ma.toFixed(4);
+  mission.style.transform="translate(-50%,-50%) translateY("+(((1-D.m)*12-D.mo*12)*sc).toFixed(2)+"px)";
+  deckDraw(sc,D);
   if(O.g>0&&!login.dataset.shown){login.dataset.shown="1";login.removeAttribute("aria-hidden");loginReady();}
 }
 function easeIO(v){v=clamp01(v);return 0.5-0.5*Math.cos(Math.PI*v);}     // 사인 곡선: 시작·끝 모두 부드럽게
@@ -788,9 +898,10 @@ function infoAt(e,sc){
   var O=outro();
   var v=easeIO((e-INFO_AT)/1.8)*(1-O.v),tc=(e-INFO_AT-0.8),c=easeIO(tc/1.4)*(1-O.c),mv=easeOut(tc/2.0);
   // 블러 막: 반투명하게 겹치지 않고(겹치면 또렷한 것과 흐린 것이 이중으로 보임) 흐림 세기와 어두운 막 자체를 0에서 키운다
-  var bv=(30*sc*v).toFixed(2);
-  veil.style.opacity=v>0?1:0;veil.style.backdropFilter=veil.style.webkitBackdropFilter=v>0?"blur("+bv+"px)":"none";
-  veil.style.background="linear-gradient(to bottom,rgba(56,56,56,0) -2.06%,rgba(56,56,56,"+(0.4*v).toFixed(4)+") 104.63%)";
+  var Dn=done(),vb=Math.max(v,Dn.b),va=Math.max(0.4*v,0.8*Dn.b);   // 로그인 뒤 막은 같은 흐림에 더 짙게(0.8)
+  var bv=(30*sc*vb).toFixed(2);
+  veil.style.opacity=vb>0?1:0;veil.style.backdropFilter=veil.style.webkitBackdropFilter=vb>0?"blur("+bv+"px)":"none";
+  veil.style.background="linear-gradient(to bottom,rgba(56,56,56,0) -2.06%,rgba(56,56,56,"+va.toFixed(4)+") 104.63%)";
   if(!cardSvg)return;
   var cx=window.innerWidth/2,cy=window.innerHeight/2,dy=(1-mv)*28*sc,k=0.97+0.03*mv;   // 카드 상자(16,16 ~ 1172,766)의 중심을 화면 중심에
   card.style.transformOrigin=cx+"px "+cy+"px";
@@ -870,7 +981,7 @@ var LR_KEY="__introLive";
 window.__lrSave=function(){
   try{
     if(FIX_R!==null||riseT<INFO_AT+0.8)return;           // 아직 인트로를 보는 중이면 처음부터 다시
-    sessionStorage.setItem(LR_KEY,JSON.stringify({at:Date.now(),out:outOn,scroll:cardScroll.scrollTop,checks:checkApi?checkApi.get():null}));
+    sessionStorage.setItem(LR_KEY,JSON.stringify({at:Date.now(),out:outOn,done:doneOn,deck:deckTarget,scroll:cardScroll.scrollTop,checks:checkApi?checkApi.get():null}));
   }catch(e){}
 };
 var LR=null;
@@ -881,6 +992,7 @@ if(LR&&Date.now()-LR.at<15000&&FIX_R===null&&FIX_O===null&&FIX_M===null){
     riseT=INFO_AT+3;riseAt(riseT);
     if(checkApi&&LR.checks)checkApi.put(LR.checks);
     cardScroll.scrollTop=LR.scroll||0;placeThumb();
+    if(LR.done){doneOn=true;doneStart=performance.now()-20000;deckTarget=deckP=LR.deck||0;login.style.pointerEvents="none";}
     if(LR.out){outOn=true;outStart=performance.now()-(OUT_END+1)*1000;card.style.pointerEvents=cardScroll.style.pointerEvents="none";var sc=S();infoAt(riseT,sc);applyOutro(sc);}
   });
 }
