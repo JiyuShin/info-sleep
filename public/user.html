@@ -117,6 +117,7 @@ body.cam-open .ui,body.cam-open .np,body.cam-open .tag,body.cam-open svg#leaders
 .cb-h{width:80%;margin:0;font-size:calc(44 * var(--s));line-height:1.3;font-weight:600;letter-spacing:-.01em;word-break:keep-all;text-wrap:balance}
 .cb-p{margin:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent;padding-right:calc(8 * var(--s));font-size:calc(20.5 * var(--s));line-height:1.46;word-break:keep-all;white-space:pre-line}
 .cb-dl{position:absolute;border:0;padding:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto;transition:background .2s,transform .2s}
+.cb-home{border-radius:calc(14 * var(--s))!important;display:flex;align-items:center;justify-content:center}.cb-home img{width:100%;height:100%;object-fit:contain;opacity:.85;transition:opacity .2s;pointer-events:none}.cb-home:hover{background:transparent!important;transform:scale(1.1)}.cb-home:hover img{opacity:1}.cb-home:focus-visible{outline:none}
 .cb-vo{background:rgba(255,255,255,.3)!important;display:flex;align-items:center;justify-content:center}.cb-vo.off .w1,.cb-vo.off .w2{display:none}.cb-vo.off .x{display:inline!important}
 .cb-dl:hover{background:rgba(255,255,255,.2);transform:scale(1.06)}
 .cb-dl:focus-visible{outline:2px solid #fff;outline-offset:2px}
@@ -286,6 +287,7 @@ body.leaving .np{opacity:0;transition:opacity .35s ease}
 <div class="cam-layer" id="camLayer" aria-hidden="true"><div class="cam-veil" id="camVeil"></div><div class="cam-veil2" id="camVeil2"></div><div class="cam-flip" id="camFlip"><div class="cam-card" id="camCard"><img id="camImg" src="/user-camera.svg" alt="카메라" draggable="false"><img class="c-text" src="/user-camera-text.svg" alt="" draggable="false"><img class="c-logo" src="/user-camera-logo.svg" alt="" draggable="false"><div class="cam-hole"><div class="cam-flash"></div><div class="cam-glare"></div></div><button class="cam-shutter" id="camShutter" type="button" aria-label="천체 찍기"></button></div><div class="cam-back" id="camBack" role="img" aria-label="오늘의 수면 운세"><img class="cb-logo" src="/user-logo.svg" alt="" draggable="false">
 <img class="cb-art" id="cbArtA" alt="" draggable="false"><img class="cb-art" id="cbArtB" alt="" draggable="false"><canvas class="cb-cv" id="cbArtC" width="1828" height="1844"></canvas><img class="cb-wt" src="/user-wait-title.svg" alt="" draggable="false">
 <div class="cb-flow"><h3 class="cb-h" id="cbH"></h3><p class="cb-p" id="cbP"></p></div>
+<button class="cb-dl cb-home" id="cbHome" type="button" aria-label="첫 페이지로" style="left:calc(362 * var(--s));top:calc(920 * var(--s));width:calc(160 * var(--s));height:calc(100 * var(--s))"><img src="/user-logo.svg" alt="" draggable="false"></button>
 <button class="cb-dl cb-vo" id="cbVo" type="button" aria-label="운세 읽어주기 켜기/끄기" style="left:calc(650 * var(--s));top:calc(70 * var(--s));width:calc(75 * var(--s));height:calc(75 * var(--s))"><svg viewBox="0 0 24 24" width="56%" height="56%" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff" fill-opacity=".85"/><path class="w1" d="M15.5 9a4 4 0 010 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 010 11"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" style="display:none"/></svg></button>
 <button class="cb-dl" id="cbDl" type="button" aria-label="운세 카드 이미지로 저장" style="left:calc(735 * var(--s));top:calc(70 * var(--s));width:calc(75 * var(--s));height:calc(75 * var(--s))"></button>
 <div id="cbColor" class="cb-c lf" style="left:calc(83 * var(--s));top:calc(628 * var(--s));width:calc(215 * var(--s))"></div>
@@ -1167,6 +1169,9 @@ requestAnimationFrame(frame);
     else{VO.off=true;voBtn.classList.add("off");if(VO.a)VO.a.pause();}
   });
   window.__voStop=voStop;
+  document.getElementById("cbHome").addEventListener("click",function(){   // 맨 첫 페이지(인트로)로: 카드 선택 복귀 기록을 지워 인트로부터 다시 본다
+    voStop();try{sessionStorage.removeItem("__introReturn");}catch(e){}
+    document.body.classList.add("leaving");setTimeout(function(){location.href="/";},320);});
 
   /* ───── 재주조: 찍은 천체를 GPT 이미지 편집으로 원하는 스타일로 다시 그려 카드 배경 이미지를 바꾼다 ───── */
   var flipDone=Promise.resolve(),RC={},rcTok=0,cap={},backEl=document.getElementById("camBack");
