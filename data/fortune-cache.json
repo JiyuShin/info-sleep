@@ -798,5 +798,255 @@
    "headline": "몸은 버티지만 속도는 느린 날",
    "wellness_fortune": "오늘은 평소보다 3분 더 짧은 깊은 수면과 15분 더 짧은 렘 수면으로 조금 느리게 시작할 수 있는 날입니다. 아침에 간단한 스트레칭이나 가벼운 산책을 해보세요. 특히 느긋한 마음으로 하루를 기대해보세요."
   }
+ },
+ "kimyugyeom:12-11": {
+  "memoHash": "bc5d6a37da61",
+  "model": "gpt-4o-mini",
+  "at": "2026-12-17T11:52:37.004Z",
+  "memo": {
+   "name": "김유겸",
+   "night": "12월 11일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 21
+    },
+    {
+     "type": "강철 체력",
+     "percent": 26
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 24
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 29
+    }
+   ],
+   "main_type": "방전 주의보 29%",
+   "mixed_type": "강철 체력 26%",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 1,
+    "direction": "평소보다 적음",
+    "strength": "살짝",
+    "phrase": "평소보다 1분 더 짧은 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 2,
+    "direction": "평소보다 적음",
+    "strength": "살짝",
+    "phrase": "평소보다 2분 더 짧은 렘 수면"
+   },
+   "total_sleep": "6시간 10분",
+   "wakes": "한 번도 깨지 않음",
+   "sleep_quality": "78점"
+  },
+  "result": {
+   "headline": "에너지가 살짝 부족한 날",
+   "wellness_fortune": "오늘은 평소보다 1분 더 짧은 깊은 수면과 2분 더 짧은 렘 수면이 있었습니다. 아침에는 가벼운 스트레칭이나 산책을 해보세요. 특히 기분 전환을 기대해보세요."
+  }
+ },
+ "kimyeonji:12-11": {
+  "memoHash": "e32408ce2f77",
+  "model": "gpt-4o-mini",
+  "at": "2026-12-17T11:52:53.416Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 11일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 70
+    },
+    {
+     "type": "강철 체력",
+     "percent": 3
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 25
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 1
+    }
+   ],
+   "main_type": "황금 활력 70%",
+   "mixed_type": "번뜩이는 직관 25%",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 4,
+    "direction": "평소보다 많음",
+    "strength": "뚜렷",
+    "phrase": "평소보다 4분 더 긴 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 32,
+    "direction": "평소보다 많음",
+    "strength": "압도적",
+    "phrase": "평소보다 32분 더 긴 렘 수면"
+   },
+   "total_sleep": "11시간",
+   "wakes": "2번 (새벽 2시경, 새벽 5시경)",
+   "sleep_quality": "82점"
+  },
+  "result": {
+   "headline": "활력이 넘치는 날, 민첩함도 함께",
+   "wellness_fortune": "오늘은 평소보다 4분 더 긴 깊은 수면과 32분 더 긴 렘 수면으로 에너지가 가득한 하루가 될 것입니다. 아침에 활기차게 시작하고, 좋은 시간에 적극적으로 계획을 세워보세요. 특히 당신의 직관이 빛을 발하는 순간을 기대해보세요."
+  }
+ },
+ "kimyeonji:12-12": {
+  "memoHash": "898454da879d",
+  "model": "gpt-4o-mini",
+  "at": "2026-12-17T11:52:55.508Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 12일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 54
+    },
+    {
+     "type": "강철 체력",
+     "percent": 7
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 35
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 4
+    }
+   ],
+   "main_type": "황금 활력 54%",
+   "mixed_type": "번뜩이는 직관 35%",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 2,
+    "direction": "평소보다 많음",
+    "strength": "뚜렷",
+    "phrase": "평소보다 2분 더 긴 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 25,
+    "direction": "평소보다 많음",
+    "strength": "압도적",
+    "phrase": "평소보다 25분 더 긴 렘 수면"
+   },
+   "total_sleep": "10시간 7분",
+   "wakes": "2번 (새벽 2시경, 새벽 5시경)",
+   "sleep_quality": "80점"
+  },
+  "result": {
+   "headline": "활기차고 명쾌한 에너지가 넘치는 날",
+   "wellness_fortune": "오늘은 평소보다 2분 더 긴 깊은 수면과 25분 더 긴 렘 수면으로 활기찬 하루를 맞이할 수 있습니다. 좋은 시간대는 아침으로, 그때 가벼운 스트레칭이나 산책을 해보세요. 특히 상쾌한 기분을 기대해보세요."
+  }
+ },
+ "kimyeonji:12-14": {
+  "memoHash": "5c3bcd3914ac",
+  "model": "gpt-4o-mini",
+  "at": "2026-12-17T11:52:56.061Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 14일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 13
+    },
+    {
+     "type": "강철 체력",
+     "percent": 33
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 15
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 39
+    }
+   ],
+   "main_type": "방전 주의보 39%",
+   "mixed_type": "강철 체력 33%",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 1,
+    "direction": "평소보다 적음",
+    "strength": "살짝",
+    "phrase": "평소보다 1분 더 짧은 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 13,
+    "direction": "평소보다 적음",
+    "strength": "뚜렷",
+    "phrase": "평소보다 13분 더 짧은 렘 수면"
+   },
+   "total_sleep": "7시간 37분",
+   "wakes": "1번 (새벽 3시경)",
+   "sleep_quality": "76점"
+  },
+  "result": {
+   "headline": "체력은 있지만 속도는 느린 날",
+   "wellness_fortune": "오늘은 평소보다 1분 더 짧은 깊은 수면과 13분 더 짧은 렘 수면을 경험했지만, 전체적으로는 7시간 37분의 수면으로 안정감을 느낄 수 있습니다. 아침에는 천천히 하루를 시작하고, 가벼운 스트레칭을 해보세요. 특히 여유로운 시간을 기대해보세요."
+  }
+ },
+ "kimyeonji:12-15": {
+  "memoHash": "efe4635b2396",
+  "model": "gpt-4o-mini",
+  "at": "2026-12-17T11:52:57.602Z",
+  "memo": {
+   "name": "김연지",
+   "night": "12월 15일 밤",
+   "type_ratios": [
+    {
+     "type": "황금 활력",
+     "percent": 4
+    },
+    {
+     "type": "강철 체력",
+     "percent": 15
+    },
+    {
+     "type": "번뜩이는 직관",
+     "percent": 17
+    },
+    {
+     "type": "방전 주의보",
+     "percent": 64
+    }
+   ],
+   "main_type": "방전 주의보 64%",
+   "mixed_type": "없음",
+   "deep_sleep": {
+    "label": "깊은 수면",
+    "minutes": 5,
+    "direction": "평소보다 적음",
+    "strength": "압도적",
+    "phrase": "평소보다 5분 더 짧은 깊은 수면"
+   },
+   "rem_sleep": {
+    "label": "렘 수면",
+    "minutes": 17,
+    "direction": "평소보다 적음",
+    "strength": "압도적",
+    "phrase": "평소보다 17분 더 짧은 렘 수면"
+   },
+   "total_sleep": "7시간 53분",
+   "wakes": "2번 (새벽 2시경, 새벽 4시경)",
+   "sleep_quality": "72점"
+  },
+  "result": {
+   "headline": "충전이 필요하지만 속도는 느리게",
+   "wellness_fortune": "오늘은 평소보다 5분 더 짧은 깊은 수면을 취하셨지만, 총 수면 시간은 7시간 53분으로 안정적입니다. 아침에 가벼운 스트레칭이나 명상을 해보세요. 특히 자신을 위한 여유로운 시간을 기대해보세요."
+  }
  }
 }

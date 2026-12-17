@@ -36,6 +36,9 @@ canvas#flow.on{opacity:1}
 .bottom-fade{position:fixed;left:0;right:0;bottom:-7vw;width:100%;aspect-ratio:1920/426;z-index:1;pointer-events:none;
   background:url("/user-bottom.svg") 0 0 / 100% 100% no-repeat}
 body.leaving .bottom-fade{opacity:0;transition:opacity .35s ease}
+/* 그 밤의 색: 흐르는 배경은 그대로 두고, 그 위에 크고 부드러운 빛 두 덩어리(메인·보조)만 덧입힌다 */
+#tint{position:fixed;inset:0;pointer-events:none}
+body.leaving #tint{opacity:0;transition:opacity .35s ease}
 canvas#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas#sky:active{cursor:grabbing}
 svg#leaders{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
@@ -123,7 +126,7 @@ details[open] summary::after{content:"−"}
   height:calc(64.0643 * var(--u));min-width:calc(108.247 * var(--u));margin:0;padding:0 calc(26 * var(--u));
   border:0;border-radius:calc(22.0911 * var(--u));color:#fff;cursor:pointer;pointer-events:auto;isolation:isolate;
   background:linear-gradient(to right,#fff,var(--m) 50%,var(--e));
-  font-family:var(--mono);font-weight:400;font-size:calc(24 * var(--u));letter-spacing:.02em;font-variant-numeric:tabular-nums;
+  font-family:var(--mono);font-weight:400;font-size:calc(31 * var(--u));letter-spacing:.02em;font-variant-numeric:tabular-nums;
   transition:box-shadow .3s ease}
 .nights button::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
   background:linear-gradient(to right,#fff,var(--m) 50%,var(--e));opacity:.1}
@@ -134,6 +137,10 @@ details[open] summary::after{content:"−"}
 .nights button[data-t="steel"]{--s1:63,127,177;--s2:201,255,227;--m:#C1C8DF;--e:#98D2FF}
 .nights button[data-t="intuit"]{--s1:246,195,227;--s2:255,255,255;--m:#D3B6DB;--e:#F6C3E3}
 .nights button[data-t="low"]{--s1:128,251,255;--s2:211,255,200;--m:#B3F9E4;--e:#3BDBFF}
+/* 날짜 숫자: svg의 점선 글꼴과 같은 십자수(X 모양 점) 글꼴. 한 글자를 5×9칸 도트로 만들고 칸마다 X를 찍는다 */
+.stitch{display:block;height:calc(22 * var(--u));width:calc(22 * var(--u) * var(--r));flex:0 0 auto;overflow:visible}
+.stitch path{stroke:#fff;fill:none;stroke-linecap:round;stroke-width:.5}
+.dt{display:flex;align-items:center}
 .nights button .tip{display:block;max-width:0;overflow:hidden;opacity:0;font-family:var(--sans);font-size:calc(22 * var(--u));
   transition:max-width .45s cubic-bezier(.22,1,.36,1),opacity .3s ease,margin .45s cubic-bezier(.22,1,.36,1)}
 .nights button.open .tip{opacity:1;margin-left:.7em}
@@ -149,7 +156,7 @@ button{font:inherit;color:inherit}
   opacity:0;transform:translateY(calc(-10 * var(--u)));transition:opacity 1.4s ease .3s,transform 1.4s cubic-bezier(.22,.61,.36,1) .3s}
 .np.on{opacity:1;transform:none}
 body.leaving .np{opacity:0;transition:opacity .35s ease}
-.np-pill{--u:calc(100vw / 1920 * var(--ui-top) * 0.82);--s1:246,195,227;--s2:255,255,255;--m:#D3B6DB;--e:#F6C3E3;position:relative;top:80px;isolation:isolate;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+.np-pill{--u:calc(100vw / 1920 * var(--ui-top) * 0.82);--s1:246,195,227;--s2:255,255,255;--m:#D3B6DB;--e:#F6C3E3;position:relative;top:65px;isolation:isolate;display:flex;align-items:center;justify-content:center;white-space:nowrap;
   min-width:calc(462 * var(--u));height:calc(64 * var(--u));padding:0 calc(28 * var(--u));border-radius:calc(22.0911 * var(--u));color:#fff;
   -webkit-backdrop-filter:blur(calc(10 * var(--u))) saturate(1.2);backdrop-filter:blur(calc(10 * var(--u))) saturate(1.2);
   box-shadow:inset calc(-6.62734 * var(--u)) calc(-6.62734 * var(--u)) calc(11.0456 * var(--u)) rgba(var(--s1),.45),inset 0 calc(-2.20911 * var(--u)) calc(4.41822 * var(--u)) rgba(var(--s2),.4);
@@ -163,7 +170,7 @@ body.leaving .np{opacity:0;transition:opacity .35s ease}
 .np-pill .tx{font-family:var(--sans);font-size:calc(22 * var(--u));transition:opacity .35s ease}
 .np-pill.swap .tx,.np-pill.swap .dt{opacity:0}
 .np-pill .dt{transition:opacity .35s ease}
-.lp{--u:calc(100vw / 1920 * var(--ui-top) * 0.78);position:relative;top:30px;width:calc(180 * var(--u));height:calc(269 * var(--u))}
+.lp{--u:calc(100vw / 1920 * var(--ui-top) * 0.78);position:relative;top:15px;width:calc(180 * var(--u));height:calc(269 * var(--u))}
 .lp img{position:absolute;left:0;top:0;display:block;user-select:none}
 .lp-disc{width:100%;height:calc(180 * var(--u));will-change:transform}
 .lp-sleeve{width:100%;height:100%}
@@ -182,6 +189,7 @@ body.leaving .np{opacity:0;transition:opacity .35s ease}
 </head>
 <body>
 <canvas id="flow" aria-hidden="true"></canvas>
+<div id="tint" aria-hidden="true"></div>
 <canvas id="sky" aria-label="선택한 밤의 수면 데이터로 만든 입자 천체"></canvas>
 <svg id="leaders" aria-hidden="true"><line id="l0"/><line id="l1"/><line id="l2"/></svg>
 <div class="bottom-fade" aria-hidden="true"></div>
@@ -651,8 +659,82 @@ function logRatios(A){
   console.log("[수면 사주] "+USER.name+" "+A.n.date+" · z깊은 "+A.zd.toFixed(2)+" · z렘 "+A.zr.toFixed(2)+
     " · 대표 "+PAL[A.main].name+(A.mixed?" + 섞인 "+PAL[A.mixed].name:""),row);
 }
+
+/* ───────────── 색 덧입히기: 그 밤의 4유형 비율 → 메인·보조 색, 평소와 다른 정도 → 진하기 ───────────── */
+var TINT_FAMILY={steel:"블루",intuit:"핑크·바이올렛",gold:"골드",low:"민트·그린"};
+var TINT_COLORS={   // [살짝, 뚜렷, 압도적]
+  steel:["#BFD7F5","#8FA8E8","#3E5BB8"],
+  intuit:["#D7C6F2","#E39AD0","#6B3FA0"],
+  gold:["#F3E6C0","#E8B860","#C98A2E"],
+  low:["#BFEBD9","#9CB89A","#2F5D4A"]};
+var TINT_LEVELS=["살짝","뚜렷","압도적"];
+var TINT_SUB_MIN=0.15;          // 두 번째 유형은 비율이 이 이상일 때만 보조 색으로 쓴다
+var TINT_CORNER={gold:[1,1],steel:[1,-1],intuit:[-1,1],low:[-1,-1]};   // (깊은 수면, 렘 수면) 평소 대비 방향
+/* 한 유형이 평소와 얼마나 달랐나: 그 밤의 (깊은 z, 렘 z)가 그 유형 쪽으로 얼마나 치우쳤는지 */
+function typeDeviation(t,A){var c=TINT_CORNER[t];return Math.max(0,(c[0]*A.zd+c[1]*A.zr)/Math.SQRT2);}
+function levelOf(dev){return dev<0.8?0:dev<1.8?1:2;}
+function tintPlan(A){
+  var order=TYPES.slice().sort(function(a,b){return A.ratios[b]-A.ratios[a];});
+  var m=order[0],sx=order[1];
+  var plan={main:{type:m,ratio:A.ratios[m],level:levelOf(typeDeviation(m,A))}};
+  if(A.ratios[sx]>=TINT_SUB_MIN)plan.sub={type:sx,ratio:A.ratios[sx],level:levelOf(typeDeviation(sx,A))};
+  [plan.main,plan.sub].forEach(function(o){if(o){o.hex=TINT_COLORS[o.type][o.level];o.alpha=Math.min(0.62,0.12+0.62*o.ratio);}});   // 비율이 클수록 진하게
+  return plan;
+}
+/* OKLCH 보간(중간에 탁해지지 않게) */
+function hex2rgb(h){h=h.replace("#","");return [0,2,4].map(function(i){return parseInt(h.substr(i,2),16)/255;});}
+function s2l(v){return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);}
+function l2s(v){v=Math.max(0,Math.min(1,v));return v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055;}
+function rgb2oklch(rgb){
+  var r=s2l(rgb[0]),g=s2l(rgb[1]),b=s2l(rgb[2]);
+  var l=Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459929*b),
+      m=Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b),
+      s=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b);
+  var L=0.2104542553*l+0.793617785*m-0.0040720468*s,a=1.9779984951*l-2.428592205*m+0.4505937099*s,bb=0.0259040371*l+0.7827717662*m-0.808675766*s;
+  return [L,Math.hypot(a,bb),Math.atan2(bb,a)];
+}
+function oklch2rgb(c){
+  var a=c[1]*Math.cos(c[2]),b=c[1]*Math.sin(c[2]),L=c[0];
+  var l=Math.pow(L+0.3963377774*a+0.2158037573*b,3),m=Math.pow(L-0.1055613458*a-0.0638541728*b,3),s=Math.pow(L-0.0894841775*a-1.291485548*b,3);
+  return [l2s(4.0767416621*l-3.3077115913*m+0.2309699292*s),l2s(-1.2684380046*l+2.6097574011*m-0.3413193965*s),l2s(-0.0041960863*l-0.7034186147*m+1.707614701*s)].map(function(v){return Math.round(v*255);});
+}
+function lerpLCH(a,b,t){
+  var dh=b[2]-a[2];while(dh>Math.PI)dh-=2*Math.PI;while(dh<-Math.PI)dh+=2*Math.PI;   // 색상은 짧은 쪽으로 돈다
+  if(a[1]<0.004)return [a[0]+(b[0]-a[0])*t,b[1]*t,b[2]];                              // 무채색에서 출발하면 목표 색상 그대로
+  return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+dh*t];
+}
+var tint={cur:{mc:null,ma:0,sc:null,sa:0},from:null,to:null,t0:0,run:false,POS:{main:[24,74],sub:[78,26]}};   // 메인은 왼쪽 아래, 보조는 대각선 반대(오른쪽 위)
+function tintRender(c){
+  function layer(col,a,pos){if(!col||a<=0.002)return "linear-gradient(transparent,transparent)";
+    var rgb=oklch2rgb(col);
+    return "radial-gradient(circle at "+pos[0]+"% "+pos[1]+"%,rgba("+rgb.join(",")+","+a.toFixed(3)+") 0%,rgba("+rgb.join(",")+","+(a*0.45).toFixed(3)+") 34%,rgba("+rgb.join(",")+",0) 68%)";}
+  $("tint").style.backgroundImage=layer(c.mc,c.ma,tint.POS.main)+","+layer(c.sc,c.sa,tint.POS.sub);
+}
+function tintFrame(now){
+  var d=reduce?0.01:1500,k=Math.min(1,(now-tint.t0)/d),e=k<0.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,f=tint.from,t=tint.to;
+  var c={mc:null,ma:f.ma+(t.ma-f.ma)*e,sc:null,sa:f.sa+(t.sa-f.sa)*e};
+  c.mc=f.mc&&t.mc?lerpLCH(f.mc,t.mc,e):(t.mc||f.mc);
+  c.sc=f.sc&&t.sc?lerpLCH(f.sc,t.sc,e):(t.sc||f.sc);
+  tint.cur=c;tintRender(c);
+  if(k<1)requestAnimationFrame(tintFrame);else tint.run=false;
+}
+function applyTint(A){
+  var plan=tintPlan(A);
+  var to={mc:rgb2oklch(hex2rgb(plan.main.hex)),ma:plan.main.alpha,
+          sc:plan.sub?rgb2oklch(hex2rgb(plan.sub.hex)):null,sa:plan.sub?plan.sub.alpha:0};
+  if(!to.sc&&tint.cur.sc){to.sc=tint.cur.sc;}      // 보조가 사라질 때는 같은 색으로 옅어지게
+  var first=!tint.cur.mc;
+  tint.from=first?{mc:to.mc,ma:0,sc:to.sc,sa:0}:{mc:tint.cur.mc,ma:tint.cur.ma,sc:tint.cur.sc,sa:tint.cur.sa};
+  if(!tint.from.sc)tint.from.sc=to.sc;
+  tint.to=to;tint.t0=performance.now();
+  if(!tint.run){tint.run=true;requestAnimationFrame(tintFrame);}
+  var fmt=function(o){return TINT_FAMILY[o.type]+" "+TINT_LEVELS[o.level]+" "+o.hex+" (비율 "+Math.round(o.ratio*100)+"% · 빛 "+o.alpha.toFixed(2)+")";};
+  console.log("[수면 사주 색] "+USER.name+" "+A.n.date+" · 메인 "+fmt(plan.main)+" · 보조 "+(plan.sub?fmt(plan.sub):"없음(2위 비율 "+Math.round(A.ratios[TYPES.slice().sort(function(a,b){return A.ratios[b]-A.ratios[a];})[1]]*100)+"% < 15%)"),
+    {메인:plan.main.type,메인진하기:TINT_LEVELS[plan.main.level],메인색:plan.main.hex,보조:plan.sub?plan.sub.type:null,보조진하기:plan.sub?TINT_LEVELS[plan.sub.level]:null,보조색:plan.sub?plan.sub.hex:null});
+  return plan;
+}
 function showFortune(F,wait){
-  if(A)setPill(A.n.date,F.headline,A.main);
+  if(A)setPill(A.n.date,F.headline,CAL_COLORS[cur%4]);
   $("headline").textContent=F.headline;$("fortune").textContent=F.wellness_fortune;
   $("headline").classList.toggle("wait",!!wait);$("fortune").classList.toggle("wait",!!wait);
 }
@@ -669,6 +751,7 @@ function select(i){
   if(i===cur)return;
   cur=i;A=Saju.analyse(USER,USER.nights[i].date);var n=A.n,S=A.score;
   logRatios(A);
+  applyTint(A);
   document.documentElement.style.setProperty("--accent",A.color);
   U.uAccent.value.set(A.color);
   $("nightLabel").textContent="오늘의 운세 · "+dayLabel(n.date);
@@ -729,26 +812,53 @@ function lpSet(on){lp.goal=on?1:0;}
   var d=document.getElementById("lpDisc");if(d)d.style.transform="rotate("+lp.ang.toFixed(2)+"deg)";
   requestAnimationFrame(lpLoop);
 })(0);
-var npCur="";
+var npCur="",npDateKey="";
 function setPill(date,text,type){
   var pill=$("npPill");
   if(type)pill.dataset.t=type;
   var key=date+"|"+text;if(key===npCur)return;
-  var dateChanged=$("npDate").textContent!==date.replace("-",".");
-  function apply(){$("npDate").textContent=date.replace("-",".");$("npText").textContent=text;pill.classList.remove("swap");}
+  var dateChanged=npDateKey!==date;npDateKey=date;
+  function apply(){$("npDate").innerHTML=stitch(date.replace("-","."));$("npText").textContent=text;pill.classList.remove("swap");}
   npCur=key;
   if(!$("np").classList.contains("on")){apply();$("np").classList.add("on");return;}   // 처음에는 바로 채우고 서서히 나타난다
   pill.classList.add("swap");setTimeout(apply,dateChanged?260:200);
 }
 
-var TYPE_CLASS={gold:"gold",steel:"steel",intuit:"intuit",low:"low"};   // 칸 색: 황금=주황, 강철=파랑, 직관=분홍, 저체력=청록
+
+/* ───── 십자수 숫자 글꼴: 5×9칸 도트, 켜진 칸마다 X 한 개 ───── */
+var STITCH={
+"0":[".###.","#...#","#...#","#...#","#...#","#...#","#...#","#...#",".###."],
+"1":["..#..",".##..","..#..","..#..","..#..","..#..","..#..","..#..",".###."],
+"2":[".###.","#...#","....#","....#","...#.","..#..",".#...","#....","#####"],
+"3":[".###.","#...#","....#","....#","..##.","....#","....#","#...#",".###."],
+"4":["...#.","..##.",".#.#.","#..#.","#####","...#.","...#.","...#.","...#."],
+"5":["#####","#....","#....","####.","....#","....#","....#","#...#",".###."],
+"6":[".###.","#....","#....","####.","#...#","#...#","#...#","#...#",".###."],
+"7":["#####","....#","...#.","...#.","..#..","..#..",".#...",".#...",".#..."],
+"8":[".###.","#...#","#...#",".###.","#...#","#...#","#...#","#...#",".###."],
+"9":[".###.","#...#","#...#","#...#",".####","....#","....#","...#.",".###."],
+".":["..","..","..","..","..","..","..","##","##"]
+};
+function stitch(text){
+  var x=0,d="",gap=0.9;
+  String(text).split("").forEach(function(ch){
+    var g=STITCH[ch];if(!g){x+=3;return;}
+    for(var r=0;r<g.length;r++)for(var c=0;c<g[r].length;c++)if(g[r][c]==="#"){
+      var cx=x+c+.5,cy=r+.5,k=.42;    // 칸 하나에 X 한 개
+      d+="M"+(cx-k)+" "+(cy-k)+"L"+(cx+k)+" "+(cy+k)+"M"+(cx+k)+" "+(cy-k)+"L"+(cx-k)+" "+(cy+k);}
+    x+=g[0].length+gap;
+  });
+  x-=gap;
+  return "<svg class=\"stitch\" aria-hidden=\"true\" viewBox=\"-0.1 -0.1 "+(x+0.2).toFixed(2)+" 9.2\" style=\"--r:"+((x+0.2)/9.2).toFixed(3)+"\"><path d=\""+d+"\"/></svg>";
+}
+var CAL_COLORS=["gold","steel","intuit","low"];   // 칸 색은 왼쪽부터 주황 → 파랑 → 분홍 → 민트, 다시 반복(디자인 그대로). 사람·날짜 내용과 상관없이 자리로 정한다
 var tipText={};
 function buildWeek(){
   USER.nights.forEach(function(n,i){
     var t=Saju.analyse(USER,n.date),b=document.createElement("button");b.type="button";
-    b.dataset.t=TYPE_CLASS[t.main];
+    b.dataset.t=CAL_COLORS[i%4];
     b.title="";
-    b.innerHTML="<span class=\"dt\">"+n.date.replace("-",".")+"</span><span class=\"tip\"></span>";
+    b.innerHTML="<span class=\"dt\">"+stitch(n.date.replace("-","."))+"</span><span class=\"tip\"></span>";
     var tip=b.querySelector(".tip"),want=false;
     function fit(){tip.style.maxWidth=want?tip.scrollWidth+2+"px":"0px";}
     function set(text){tip.textContent=text;if(want)fit();}
