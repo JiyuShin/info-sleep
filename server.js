@@ -24,9 +24,10 @@ const contentTypes = {
 const reloadClients = new Set();
 const LIVE_RELOAD_SNIPPET = `<script>
 (function(){var es=new EventSource("/__livereload"),lost=false;
-es.onmessage=function(){location.reload();};
+function reload(){try{if(window.__lrSave)window.__lrSave();}catch(e){}location.reload();}   // 보던 화면을 저장해 두고 새로고침(페이지가 이어서 보여 줌)
+es.onmessage=reload;
 es.onerror=function(){lost=true;};
-es.onopen=function(){if(lost)location.reload();};   // 서버가 재시작됐다가 다시 연결되면 새로고침
+es.onopen=function(){if(lost)reload();};   // 서버가 재시작됐다가 다시 연결되면 새로고침
 })();
 </script>`;
 let reloadTimer = null;
