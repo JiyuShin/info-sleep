@@ -91,9 +91,9 @@ body.cam-open .ui *,body.cam-open .np *{pointer-events:none!important}
 .ui,.np,.tag,svg#leaders{transition:opacity .35s ease}
 body.cam-open .ui,body.cam-open .np,body.cam-open .tag,body.cam-open svg#leaders{opacity:0!important}
 .cam-layer{perspective:1800px}
-.cam-flip{position:relative;width:min(959px,calc(959 * 100vw / 1920 * 1.2),92vw);aspect-ratio:959/618;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.5,0,.25,1);pointer-events:none}
+.cam-flip{position:relative;width:min(760px,calc(959 * 100vw / 1920 * .95),80vw);aspect-ratio:959/618;transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.5,0,.25,1);pointer-events:none}
 .cam-flip.flipped{transform:rotateY(540deg)}
-.cam-back{--H:min(88vh,calc(922 * 100vw / 1920 * 1.2));--s:calc(var(--H) / 922);position:absolute;left:50%;top:50%;height:var(--H);width:calc(var(--H) * 914 / 922);transform:translate(-50%,-50%) rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;user-select:none;color:#fff;font-family:var(--sans);outline:1px solid transparent}
+.cam-back{--H:min(72vh,calc(922 * 100vw / 1920 * .95));--s:calc(var(--H) / 922);position:absolute;left:50%;top:50%;height:var(--H);width:calc(var(--H) * 914 / 922);transform:translate(calc(-50% - 15 * var(--s)),calc(-50% + 34.5 * var(--s))) rotateY(180deg);backface-visibility:hidden;-webkit-backface-visibility:hidden;pointer-events:none;user-select:none;color:#fff;font-family:var(--sans);outline:1px solid transparent}
 /* 카드 배경 이미지(원래 카드에 붙어 있던 그림)가 재주조 이미지로 바뀐 카드를 구워서 두 장을 번갈아 겹친다 */
 .cb-art{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity 1.6s cubic-bezier(.4,0,.2,1)}
 .cb-art.on{opacity:1}
@@ -108,8 +108,7 @@ body.cam-open .ui,body.cam-open .np,body.cam-open .tag,body.cam-open svg#leaders
 .cb-flow,.cb-c{transform:none;filter:none}
 .cam-back.waiting .cb-flow,.cam-back.waiting .cb-c{transform:translateY(calc(10 * var(--s)));filter:blur(6px)}
 /* 재주조된 그림이 살아 움직인다: 살짝 다른 구도로 구운 카드를 위에 천천히 겹쳤다 걷었다 한다 */
-.cb-m{transition:none}
-.cam-back.drift .cb-m{animation:artDrift 9s ease-in-out infinite alternate}
+.cb-cv{position:absolute;inset:0;width:100%;height:100%;display:none;pointer-events:none}
 @keyframes artDrift{from{opacity:0}to{opacity:1}}
 .cam-back.waiting .cb-flow,.cam-back.waiting .cb-c,.cam-back.waiting .cb-dl{opacity:0;pointer-events:none}
 @keyframes artGlow{0%,100%{filter:brightness(.94) saturate(1.05)}50%{filter:brightness(1.22) saturate(1.35)}}
@@ -134,10 +133,10 @@ body.cam-open .ui,body.cam-open .np,body.cam-open .tag,body.cam-open svg#leaders
 .cam-hole{position:absolute;left:1.82%;top:2.66%;width:96.46%;height:76.7%;border-radius:11% / 17%;overflow:hidden;pointer-events:none}
 .cam-card.shot .cam-hole{pointer-events:auto}   /* 찍은 뒤에는 멈춘 사진이라 돌리지 못하게 막는다 */
 .cam-flash{position:absolute;inset:0;background:#fff;opacity:0}
-.cam-glare{position:absolute;top:-20%;bottom:-20%;left:-45%;width:38%;transform:translateX(0) skewX(-18deg);opacity:0;
-  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.55) 50%,rgba(255,255,255,0));filter:blur(6px);mix-blend-mode:screen}
-.cam-card.sweep .cam-glare{animation:camglare 1s cubic-bezier(.45,.05,.3,1) 3}
-@keyframes camglare{0%{transform:translateX(0) skewX(-18deg);opacity:0}15%{opacity:1}85%{opacity:1}100%{transform:translateX(480%) skewX(-18deg);opacity:0}}
+.cam-glare{position:absolute;top:-20%;bottom:-20%;left:-60%;width:50%;transform:translateX(0) skewX(-18deg);opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.08) 22%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.08) 78%,rgba(255,255,255,0))}   /* 구멍 안은 투명해서 screen 혼합·블러를 쓰면 안 보인다 → 보통 합성 */
+.cam-card.sweep .cam-glare{animation:camglare 1.05s cubic-bezier(.35,.1,.45,1) 3}
+@keyframes camglare{0%{transform:translateX(0) skewX(-18deg);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(330%) skewX(-18deg);opacity:0}}
 .cam-card.shot .cam-flash{animation:camflash .7s ease-out}
 @keyframes camflash{0%{opacity:.85}100%{opacity:0}}
 .cam-shutter{position:absolute;left:14.8%;top:81.6%;width:15%;height:10.4%;border:0;background:none;padding:0;cursor:pointer;pointer-events:none;border-radius:12px}
@@ -279,7 +278,7 @@ body.leaving .np{opacity:0;transition:opacity .35s ease}
 <feColorMatrix in="SourceAlpha" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="h5"/><feOffset dy="2.44"/><feGaussianBlur stdDeviation="2.44"/><feComposite in2="h5" operator="arithmetic" k2="-1" k3="1"/><feColorMatrix values="0 0 0 0 0.949 0 0 0 0 0.2349 0 0 0 0 1 0 0 0 0.25 0"/><feBlend in2="e4"/></filter>
 <clipPath id="camClip"><rect width="66" height="49.5455" fill="white"/></clipPath></defs></svg></button>
 <div class="cam-layer" id="camLayer" aria-hidden="true"><div class="cam-veil" id="camVeil"></div><div class="cam-veil2" id="camVeil2"></div><div class="cam-flip" id="camFlip"><div class="cam-card" id="camCard"><img id="camImg" src="/user-camera.svg" alt="카메라" draggable="false"><img class="c-text" src="/user-camera-text.svg" alt="" draggable="false"><img class="c-logo" src="/user-camera-logo.svg" alt="" draggable="false"><div class="cam-hole"><div class="cam-flash"></div><div class="cam-glare"></div></div><button class="cam-shutter" id="camShutter" type="button" aria-label="천체 찍기"></button></div><div class="cam-back" id="camBack" role="img" aria-label="오늘의 수면 운세"><img class="cb-logo" src="/user-logo.svg" alt="" draggable="false">
-<img class="cb-art" id="cbArtA" alt="" draggable="false"><img class="cb-art" id="cbArtB" alt="" draggable="false"><img class="cb-art cb-m" id="cbArtM" alt="" draggable="false"><img class="cb-wt" src="/user-wait-title.svg" alt="" draggable="false">
+<img class="cb-art" id="cbArtA" alt="" draggable="false"><img class="cb-art" id="cbArtB" alt="" draggable="false"><canvas class="cb-cv" id="cbArtC" width="1828" height="1844"></canvas><img class="cb-wt" src="/user-wait-title.svg" alt="" draggable="false">
 <div class="cb-flow"><h3 class="cb-h" id="cbH"></h3><p class="cb-p" id="cbP"></p></div>
 <button class="cb-dl" id="cbDl" type="button" aria-label="운세 카드 이미지로 저장" style="left:calc(735 * var(--s));top:calc(70 * var(--s));width:calc(75 * var(--s));height:calc(75 * var(--s))"></button>
 <div class="cb-c" id="cbColor" style="left:calc(83 * var(--s));top:calc(628 * var(--s));width:calc(215 * var(--s))"></div>
@@ -1086,7 +1085,7 @@ requestAnimationFrame(frame);
   function bakeCard(artUrl,K,noicon,nochips,notitle,shift){
     return (cardSvg?Promise.resolve(cardSvg):fetch("/user-fortune1.svg").then(function(r){return r.text();}).then(function(t){return cardSvg=t;})).then(function(t){
       return new Promise(function(res,rej){var im=new Image();im.onload=function(){res(im);};im.onerror=rej;im.src=artUrl;}).then(function(art){
-        var j=document.createElement("canvas");j.width=1770;j.height=1180;var sh=shift||{s:1,x:0,y:0};j.getContext("2d").drawImage(art,-(sh.s-1)/2*1770+sh.x,-(sh.s-1)/2*1180+sh.y,1770*sh.s,1180*sh.s);   // 원래 배경도 3:2
+        var j=document.createElement("canvas");j.width=1770;j.height=1180;var sh=shift||{s:1,x:0,y:0,r:0},jc=j.getContext("2d");jc.translate(885+sh.x,590+sh.y);jc.rotate(sh.r||0);jc.scale(sh.s,sh.s);jc.drawImage(art,-885,-590,1770,1180);   // 원래 배경도 3:2
         var svg=t.replace(/xlink:href="data:image\/jpeg;base64,[^"]+"/,'xlink:href="'+j.toDataURL("image/jpeg",0.9)+'"')
           .replace(/<svg width="914" height="922"/,'<svg width="'+914*K+'" height="'+922*K+'"');
         if(notitle){var ln=svg.split("\n");ln.splice(6,1315);svg=ln.join("\n");}   // 카드 위쪽의 원래 제목(7~1321번째 줄: 로고와 십자수 글자)을 뺀다
@@ -1169,20 +1168,28 @@ requestAnimationFrame(frame);
     blurred(cv).then(function(u){return prepArt(u,true,true,true);}).then(function(b){if(!finalApplied)applyArt(b,tok);});
     var r=RC[k];if(!r){r=RC[k]=runRecast(k,cv,A);r.then(function(v){if(v.failed)delete RC[k];});}   // 실패는 기억하지 않아 다음에 다시 시도
     // 다 되면: 그림은 미리 구워 두고, 카드가 다 돌아간 뒤 한꺼번에 (그림 + 칩 + 정보) 나타난다
-    var SH0={s:1.12,x:-70,y:-45},SH1={s:1.12,x:70,y:45};
-    r.then(function(v){return Promise.all([prepArt(v.url,false,false,false,SH0),prepArt(v.url,false,false,false,SH1)]).then(function(bs){return flipDone.then(function(){
-      if(tok!==artTok)return;finalApplied=true;artSrc=v.url;var m=document.getElementById("cbArtM");m.src=bs[1];applyArt(bs[0],tok);backEl.classList.remove("loading","waiting");
-      later(function(){if(tok===artTok)backEl.classList.add("drift");},1800);});});});
+    // 소용돌이가 도는 듯: 위치·회전·확대가 조금씩 다른 8장을 구워 두고, 캔버스에서 프레임마다 두 장을 선형으로 섞어 끊김 없이 흘려 보낸다
+    // (투명도 겹침 대신 'lighter' 합성을 써서 카드가 어두워졌다 밝아졌다 하지 않는다)
+    var NF=8,FR=[];for(var n=0;n<NF;n++){var t=n*2*Math.PI/NF;FR.push({s:1.42+0.07*Math.cos(t),x:200*Math.cos(t),y:130*Math.sin(t),r:0.17*Math.sin(t)});}
+    r.then(function(v){return Promise.all(FR.map(function(f){return prepArt(v.url,false,false,false,f).then(function(u){return new Promise(function(res){var im=new Image();im.onload=function(){res(im);};im.src=u;});});})).then(function(ims){return flipDone.then(function(){
+      if(tok!==artTok)return;finalApplied=true;artSrc=v.url;applyArt(ims[0].src,tok);backEl.classList.remove("loading","waiting");
+      var cv=document.getElementById("cbArtC"),c=cv.getContext("2d"),t0=0,PER=2600;   // 한 장에서 다음 장까지 2.6초
+      function draw(now){if(tok!==artTok)return;if(!t0)t0=now;var p=(now-t0)/PER,i=Math.floor(p)%NF,f=p-Math.floor(p),a=f*f*(3-2*f);
+        c.globalCompositeOperation="source-over";c.clearRect(0,0,cv.width,cv.height);c.globalAlpha=1-a;c.drawImage(ims[i],0,0,cv.width,cv.height);
+        c.globalCompositeOperation="lighter";c.globalAlpha=a;c.drawImage(ims[(i+1)%NF],0,0,cv.width,cv.height);
+        requestAnimationFrame(draw);}
+      later(function(){if(tok!==artTok)return;requestAnimationFrame(function(now){t0=now;draw(now);   // 같은 프레임에 캔버스를 켜고 정지 그림을 끈다
+        cv.style.display="block";["cbArtA","cbArtB"].forEach(function(k){var e=document.getElementById(k);e.style.transition="none";e.classList.remove("on");});});},1800);});});});
   }
   function later(f,ms){tm.push(setTimeout(f,ms));}
-  function reset(){tm.forEach(clearTimeout);tm=[];flipped=false;artTok++;backEl.classList.remove("loading","waiting","drift");document.getElementById("cbArtA").classList.remove("on");document.getElementById("cbArtB").classList.remove("on");C.classList.remove("shot","sweep");F.classList.remove("flipped");V2.classList.remove("on");hole();}
+  function reset(){tm.forEach(clearTimeout);tm=[];flipped=false;artTok++;backEl.classList.remove("loading","waiting");var cvx=document.getElementById("cbArtC");cvx.style.display="none";["cbArtA","cbArtB"].forEach(function(k){document.getElementById(k).style.transition="";});document.getElementById("cbArtA").classList.remove("on");document.getElementById("cbArtB").classList.remove("on");C.classList.remove("shot","sweep");F.classList.remove("flipped");V2.classList.remove("on");hole();}
   // 찍기 → (그 프레임의 천체를 복사해 재주조 시작) → 반짝임(glare)이 세 번 → 카드가 빙그르르 돌며 오늘의 운세 카드로 바뀐다
   document.getElementById("camShutter").addEventListener("click",function(){
     fill();C.classList.add("shot");cap={};window.__camWant=true;flipDone=new Promise(function(r){later(r,6700);});
     var t0=performance.now();(function wait(){
       if((cap.flow&&cap.sky)||performance.now()-t0>1500){window.__camWant=false;window.__camFrozen=true;startRecast();}
       else requestAnimationFrame(wait);})();
-    later(function(){C.classList.add("sweep");},1200);
+    later(function(){C.classList.add("sweep");},1200);later(function(){C.classList.remove("sweep");},4400);   // 카드가 뒤집히기 전에 반드시 끝낸다
     later(function(){V2.classList.add("on");},4300);
     later(function(){F.classList.add("flipped");},4700);
     later(function(){flipped=true;V.style.clipPath="none";},5200);
