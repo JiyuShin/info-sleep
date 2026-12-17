@@ -1,0 +1,337 @@
+{
+ "year": 2026,
+ "defaultDate": "12-16",
+ "dateNote": "날짜는 잠든 밤 기준, 시간 단위는 분",
+ "users": [
+  {
+   "id": "sinjiyu",
+   "name": "신지유",
+   "intro": "미대 디자인과 3학년 · 즉흥파",
+   "quote": "규칙적인 수면을 하고 싶어하지만 매번 몰아서 자는 낮 12시 기상형",
+   "avgSleep": "8시간 40분",
+   "avgWake": "11:27",
+   "card": "cards/card1.svg",
+   "nights": [
+    {
+     "date": "12-10",
+     "bed": "02:40",
+     "wake": "12:30",
+     "total": 590,
+     "deep": 88,
+     "rem": 128,
+     "light": 374,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 82
+    },
+    {
+     "date": "12-11",
+     "bed": "03:10",
+     "wake": "08:55",
+     "total": 345,
+     "deep": 66,
+     "rem": 62,
+     "light": 217,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 64
+    },
+    {
+     "date": "12-12",
+     "bed": "02:20",
+     "wake": "12:50",
+     "total": 630,
+     "deep": 92,
+     "rem": 138,
+     "light": 400,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 86
+    },
+    {
+     "date": "12-13",
+     "bed": "03:30",
+     "wake": "12:45",
+     "total": 547,
+     "deep": 80,
+     "rem": 112,
+     "light": 355,
+     "wakeCount": 1,
+     "wakeTimes": [
+      "06:00"
+     ],
+     "snore": 0,
+     "quality": 70
+    },
+    {
+     "date": "12-14",
+     "bed": "02:30",
+     "wake": "08:10",
+     "total": 340,
+     "deep": 64,
+     "rem": 58,
+     "light": 218,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 62
+    },
+    {
+     "date": "12-15",
+     "bed": "02:50",
+     "wake": "12:20",
+     "total": 570,
+     "deep": 86,
+     "rem": 122,
+     "light": 362,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 80
+    },
+    {
+     "date": "12-16",
+     "bed": "02:20",
+     "wake": "12:40",
+     "total": 620,
+     "deep": 108,
+     "rem": 86,
+     "light": 426,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 79
+    }
+   ]
+  },
+  {
+   "id": "kimyugyeom",
+   "name": "김유겸",
+   "intro": "간호학과 4학년 · 계획파",
+   "quote": "평소엔 한 번도 안 깨고 푹 자지만 중요한 날 전날엔 무너지는 긴장형",
+   "avgSleep": "6시간 27분",
+   "avgWake": "07:30",
+   "card": "cards/card2.svg",
+   "nights": [
+    {
+     "date": "12-10",
+     "bed": "00:50",
+     "wake": "07:30",
+     "total": 400,
+     "deep": 78,
+     "rem": 88,
+     "light": 234,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 81
+    },
+    {
+     "date": "12-11",
+     "bed": "01:10",
+     "wake": "07:20",
+     "total": 370,
+     "deep": 74,
+     "rem": 82,
+     "light": 214,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 78
+    },
+    {
+     "date": "12-12",
+     "bed": "00:40",
+     "wake": "07:30",
+     "total": 410,
+     "deep": 82,
+     "rem": 92,
+     "light": 236,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 85
+    },
+    {
+     "date": "12-13",
+     "bed": "01:20",
+     "wake": "07:40",
+     "total": 380,
+     "deep": 70,
+     "rem": 80,
+     "light": 230,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 76
+    },
+    {
+     "date": "12-14",
+     "bed": "00:30",
+     "wake": "08:00",
+     "total": 450,
+     "deep": 84,
+     "rem": 96,
+     "light": 270,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 87
+    },
+    {
+     "date": "12-15",
+     "bed": "01:00",
+     "wake": "07:30",
+     "total": 390,
+     "deep": 76,
+     "rem": 86,
+     "light": 228,
+     "wakeCount": 0,
+     "wakeTimes": [],
+     "snore": 0,
+     "quality": 80
+    },
+    {
+     "date": "12-16",
+     "bed": "01:40",
+     "wake": "07:00",
+     "total": 312,
+     "deep": 58,
+     "rem": 60,
+     "light": 194,
+     "wakeCount": 1,
+     "wakeTimes": [
+      "04:00"
+     ],
+     "snore": 0,
+     "quality": 58
+    }
+   ]
+  },
+  {
+   "id": "kimyeonji",
+   "name": "김연지",
+   "intro": "20년차 선생님 · 다정파",
+   "quote": "평일엔 7시에 칼같이 일어나지만 새벽마다 깨서 주말에 몰아 채우는 충전형",
+   "avgSleep": "8시간 36분",
+   "avgWake": "07:53",
+   "card": "cards/card3.svg",
+   "nights": [
+    {
+     "date": "12-10",
+     "bed": "23:07",
+     "wake": "06:52",
+     "total": 449,
+     "deep": 42,
+     "rem": 92,
+     "light": 315,
+     "wakeCount": 2,
+     "wakeTimes": [
+      "02:30",
+      "04:10"
+     ],
+     "snore": 14,
+     "quality": 74
+    },
+    {
+     "date": "12-11",
+     "bed": "22:58",
+     "wake": "10:14",
+     "total": 660,
+     "deep": 48,
+     "rem": 132,
+     "light": 480,
+     "wakeCount": 2,
+     "wakeTimes": [
+      "02:10",
+      "05:00"
+     ],
+     "snore": 18,
+     "quality": 82
+    },
+    {
+     "date": "12-12",
+     "bed": "23:24",
+     "wake": "09:47",
+     "total": 607,
+     "deep": 46,
+     "rem": 126,
+     "light": 435,
+     "wakeCount": 2,
+     "wakeTimes": [
+      "02:40",
+      "05:30"
+     ],
+     "snore": 12,
+     "quality": 80
+    },
+    {
+     "date": "12-13",
+     "bed": "22:46",
+     "wake": "07:05",
+     "total": 475,
+     "deep": 38,
+     "rem": 88,
+     "light": 349,
+     "wakeCount": 3,
+     "wakeTimes": [
+      "01:50",
+      "03:30",
+      "05:10"
+     ],
+     "snore": 20,
+     "quality": 66
+    },
+    {
+     "date": "12-14",
+     "bed": "23:13",
+     "wake": "06:58",
+     "total": 457,
+     "deep": 44,
+     "rem": 94,
+     "light": 319,
+     "wakeCount": 1,
+     "wakeTimes": [
+      "03:00"
+     ],
+     "snore": 15,
+     "quality": 76
+    },
+    {
+     "date": "12-15",
+     "bed": "23:02",
+     "wake": "07:11",
+     "total": 473,
+     "deep": 40,
+     "rem": 90,
+     "light": 343,
+     "wakeCount": 2,
+     "wakeTimes": [
+      "02:20",
+      "04:00"
+     ],
+     "snore": 16,
+     "quality": 72
+    },
+    {
+     "date": "12-16",
+     "bed": "22:41",
+     "wake": "07:03",
+     "total": 494,
+     "deep": 54,
+     "rem": 112,
+     "light": 328,
+     "wakeCount": 1,
+     "wakeTimes": [
+      "03:10"
+     ],
+     "snore": 10,
+     "quality": 86
+    }
+   ]
+  }
+ ]
+}

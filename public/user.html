@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>수면 사주</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* 레이아웃: 검정 화면 전체가 천체. 왼쪽 위 = 카드 정보, 오른쪽 = 오늘의 운세, 아래 = 7일 기록과 알람 */
+:root{
+  color-scheme: dark;
+  --bg:#000000;
+  --ui:0.78;       /* 아래 묶음(캘린더)의 크기 배율. 1이 svg 원본 크기 */
+  --ui-top:1;    /* 위 묶음(프로필, 오른쪽 위 날짜 알약·LP)의 크기 배율 */
+  --ink:#f1ecee;
+  --dim:#9a9198;
+  --faint:#5a5359;
+  --line:rgba(241,236,238,.16);
+  --panel:rgba(10,8,10,.62);
+  --teal:#35c9cf;
+  --crimson:#e0424d;
+  --accent:#7d88e8;
+  --sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+}
+html,body{height:100%;margin:0}
+*,*::before,*::after{box-sizing:border-box}
+body{background:#fff url("/user-bg.svg") 0 0 / 100% 100% no-repeat;color:var(--ink);font-family:var(--sans);font-size:14px;overflow:hidden;
+  padding-left:max(16px, 4vw, env(safe-area-inset-left, 0px));padding-right:max(16px, 4vw, env(safe-area-inset-right, 0px))}   /* 1920 화면에서 왼쪽·오른쪽 여백 약 77px */
+body.leaving .ui,body.leaving canvas#sky,body.leaving canvas#flow{opacity:0;transition:opacity .35s ease}
+/* 배경: user-bg.svg를 텍스처로 받아 인트로 첫 화면과 같은 방식으로 잔잔하게 흐르게 한다.
+   WebGL이 안 되면 body의 정지된 SVG 배경이 그대로 보인다 */
+canvas#flow{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s ease;pointer-events:none}
+canvas#flow.on{opacity:1}
+/* 하단 검정 그라데이션 막(1920×426): 천체 위, 글자·버튼 아래. 화면 너비에 맞춰 같은 비율로 커진다 */
+.bottom-fade{position:fixed;left:0;right:0;bottom:-7vw;width:100%;aspect-ratio:1920/426;z-index:1;pointer-events:none;
+  background:url("/user-bottom.svg") 0 0 / 100% 100% no-repeat}
+body.leaving .bottom-fade{opacity:0;transition:opacity .35s ease}
+canvas#sky{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas#sky:active{cursor:grabbing}
+svg#leaders{position:fixed;inset:0;z-index:1;width:100%;height:100%;pointer-events:none}
+svg#leaders line{stroke:var(--ink);stroke-opacity:.45;stroke-width:1}
+.tag{position:fixed;left:0;top:0;z-index:1;pointer-events:none;font-size:12px;line-height:1.45;color:var(--ink);
+  border:1px solid var(--line);background:var(--panel);padding:6px 10px;border-radius:4px;white-space:nowrap;
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.tag b{font-weight:600}
+.tag span{color:var(--dim)}
+
+.ui{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto minmax(0,1fr) auto;gap:16px;padding-block:max(22px, 3.6vw);pointer-events:none}   /* 위·아래 여백 약 69px */
+.ui > *{pointer-events:auto;min-width:0}
+.head,.side,.foot{transition:background-color .3s, box-shadow .3s;border-radius:6px}
+.ui.zoomed .head,.ui.zoomed .side,.ui.zoomed .foot{background:rgba(0,0,0,.7);box-shadow:0 0 0 12px rgba(0,0,0,.7)}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.eyebrow a{color:var(--dim);text-decoration:none;letter-spacing:.08em;text-transform:none;font-family:var(--sans)}
+.eyebrow a:hover{color:var(--ink)}
+
+/* 카드 정보 */
+.head{grid-column:1;grid-row:1;display:flex;flex-direction:column;gap:10px;max-width:520px}
+/* 프로필 (svg6: 785×206, 1920 화면에서 원본 크기, 화면 너비에 맞춰 같은 비율로 커지고 줄어든다) */
+.head{max-width:none}
+.profile{--u:calc(100vw / 1920 * var(--ui-top));position:relative;width:calc(785 * var(--u));height:calc(214 * var(--u));margin-top:calc(14 * var(--u))}
+.profile .photo{position:absolute;left:0;top:0;width:calc(198.647 * var(--u));height:calc(198.647 * var(--u));border-radius:50%;object-fit:cover;object-position:50% 22%;background:#d9d9d9}
+.profile .who{position:absolute;left:calc(229.9 * var(--u));top:calc(24 * var(--u));display:flex;align-items:baseline;gap:calc(18 * var(--u));white-space:nowrap}
+.profile .who h1{margin:0;font-size:calc(52 * var(--u));line-height:1.15;font-weight:500;letter-spacing:-.01em;color:#fff}
+.profile .who span{font-size:calc(22 * var(--u));font-weight:500;color:#fff}
+.profile .quote{position:absolute;left:calc(229.9 * var(--u));top:calc(104 * var(--u));margin:0;max-width:none;white-space:nowrap;font-size:calc(21 * var(--u));line-height:1.4;font-weight:400;color:#fff;opacity:1}
+.profile .avg{position:absolute;left:calc(229.9 * var(--u));top:calc(160 * var(--u));display:flex;gap:calc(10.9 * var(--u))}
+.profile .avg span{position:relative;isolation:isolate;display:flex;align-items:center;height:calc(33.2521 * var(--u));padding:0 calc(24 * var(--u));border:0;border-radius:calc(16.6261 * var(--u));
+  font-size:calc(15.5 * var(--u));font-weight:500;color:#fff;white-space:nowrap;
+  -webkit-backdrop-filter:blur(calc(8 * var(--u))) saturate(1.2);backdrop-filter:blur(calc(8 * var(--u))) saturate(1.2);
+  box-shadow:inset calc(-3.43987 * var(--u)) calc(-3.43987 * var(--u)) calc(5.73312 * var(--u)) rgba(63,127,177,.45),inset 0 calc(-1.14662 * var(--u)) calc(2.29324 * var(--u)) rgba(201,255,227,.4)}
+.profile .avg span::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(to right,#fff,#C1C8DF 50%,#98D2FF);opacity:.2}
+.profile .avg b{font-family:inherit;font-weight:500;color:inherit;margin:0;font-variant-numeric:tabular-nums}
+
+/* 오늘의 운세 */
+.side[hidden]{display:none}
+.side{grid-column:2;grid-row:1 / span 2;align-self:start;width:340px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:14px;
+  border-left:1px solid var(--line);padding-left:18px;scrollbar-width:thin}
+.side h2{margin:0;font-size:21px;line-height:1.35;font-weight:600;word-break:keep-all;text-wrap:balance}
+.fortune{margin:0;font-size:14px;line-height:1.7;color:var(--ink);opacity:.9;word-break:keep-all;transition:opacity .3s}
+.fortune.wait,.side h2.wait{opacity:.35}
+.typeline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--c,var(--accent));color:var(--ink);
+  border-radius:999px;padding:4px 12px;font-weight:500;font-size:13px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--accent));display:block}
+.chip.sub{opacity:.75;font-weight:400}
+.mix{display:flex;flex-direction:column;gap:7px}
+.mix div{display:grid;grid-template-columns:86px 1fr 38px;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+.mix .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden}
+.mix .bar i{display:block;height:100%;background:var(--c);transform-origin:left center;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+.mix b{font-family:var(--mono);font-weight:400;color:var(--ink);text-align:right;font-variant-numeric:tabular-nums}
+.strip{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;margin:0}
+.strip div{display:flex;flex-direction:column;gap:2px}
+.strip dt{font-size:11px;color:var(--dim)}
+.strip dd{margin:0;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.strip small{display:block;font-family:var(--sans);font-size:11px;color:var(--dim);margin-top:1px}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--mono);color:var(--dim)}
+details[open] summary::after{content:"−"}
+.side table{border-collapse:collapse;width:100%;margin-top:8px}
+.side th{font-weight:400;color:var(--dim);font-size:12px;text-align:left;padding:5px 0;vertical-align:top;width:76px}
+.side td{font-family:var(--mono);font-size:12px;padding:5px 0;font-variant-numeric:tabular-nums}
+.side td small{display:block;font-family:var(--sans);font-size:11px;color:var(--dim);margin-top:1px}
+.side tr + tr th,.side tr + tr td{border-top:1px solid var(--line)}
+.meter{display:grid;grid-template-columns:76px 1fr;align-items:center;gap:0;font-size:12px;color:var(--dim)}
+.meter .bar{height:3px;background:var(--line);position:relative;overflow:hidden}
+.meter .bar i{position:absolute;inset:0;transform-origin:left center;transform:scaleX(0);background:var(--ink);display:block}
+.meter + .meter{margin-top:8px}
+
+/* 아래: 알람 + 7일 기록 */
+.foot{grid-column:1 / -1;grid-row:3;justify-self:start}
+/* 1920 화면에서 SVG 원본 크기(994×145) 그대로, 화면 너비에 맞춰 같은 비율로 커지고 줄어든다 */
+.cal{--u:calc(100vw / 1920 * var(--ui));--gap:calc(11.046 * var(--u))}
+.cal-title{display:block;width:calc(994 * var(--u));height:auto;margin-bottom:calc(8 * var(--u))}
+.nights{display:flex;gap:var(--gap);pointer-events:none;align-items:flex-start}
+/* 유리 알약: svg5의 칸 모양(108×64, 둥근 모서리)·가로 그라데이션 10%·안쪽 그림자 둘을 CSS로 그대로 옮겼다. 벡터 필터 대신 CSS라 어떤 배율에서도 깨지지 않는다.
+   뒤의 입자가 비쳐 글자가 지저분해지지 않게 배경을 살짝 흐린다 */
+.nights button{--s1:255,157,59;--s2:250,255,200;--m:#F9C8B3;--e:#FF9D3B;
+  position:relative;flex:0 0 auto;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  height:calc(64.0643 * var(--u));min-width:calc(108.247 * var(--u));margin:0;padding:0 calc(26 * var(--u));
+  border:0;border-radius:calc(22.0911 * var(--u));color:#fff;cursor:pointer;pointer-events:auto;isolation:isolate;
+  background:linear-gradient(to right,#fff,var(--m) 50%,var(--e));
+  font-family:var(--mono);font-weight:400;font-size:calc(24 * var(--u));letter-spacing:.02em;font-variant-numeric:tabular-nums;
+  transition:box-shadow .3s ease}
+.nights button::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:linear-gradient(to right,#fff,var(--m) 50%,var(--e));opacity:.1}
+.nights button{background:none;
+  -webkit-backdrop-filter:blur(calc(10 * var(--u))) saturate(1.2);backdrop-filter:blur(calc(10 * var(--u))) saturate(1.2);
+  box-shadow:inset calc(-6.62734 * var(--u)) calc(-6.62734 * var(--u)) calc(11.0456 * var(--u)) rgba(var(--s1),.45),
+             inset 0 calc(-2.20911 * var(--u)) calc(4.41822 * var(--u)) rgba(var(--s2),.4)}
+.nights button[data-t="steel"]{--s1:63,127,177;--s2:201,255,227;--m:#C1C8DF;--e:#98D2FF}
+.nights button[data-t="intuit"]{--s1:246,195,227;--s2:255,255,255;--m:#D3B6DB;--e:#F6C3E3}
+.nights button[data-t="low"]{--s1:128,251,255;--s2:211,255,200;--m:#B3F9E4;--e:#3BDBFF}
+.nights button .tip{display:block;max-width:0;overflow:hidden;opacity:0;font-family:var(--sans);font-size:calc(22 * var(--u));
+  transition:max-width .45s cubic-bezier(.22,1,.36,1),opacity .3s ease,margin .45s cubic-bezier(.22,1,.36,1)}
+.nights button.open .tip{opacity:1;margin-left:.7em}
+.nights button:hover::before,.nights button.open::before{opacity:.16}
+.nights button[aria-pressed="true"]{box-shadow:inset calc(-6.62734 * var(--u)) calc(-6.62734 * var(--u)) calc(11.0456 * var(--u)) rgba(var(--s1),.45),
+  inset 0 calc(-2.20911 * var(--u)) calc(4.41822 * var(--u)) rgba(var(--s2),.4),inset 0 0 0 calc(2 * var(--u)) rgba(255,255,255,.85)}
+.nights button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+button{font:inherit;color:inherit}
+.state{display:none}
+/* 오른쪽 위: 고른 날짜 알약(svg 462×64) + LP(svg 180×269). 1920 화면에서 원본 크기, 화면 너비에 맞춰 같은 비율로 변한다 */
+.np{--u:calc(100vw / 1920 * var(--ui-top));position:fixed;z-index:2;right:max(16px, 4vw);top:calc(max(22px, 3.6vw) + 14 * var(--u));
+  display:flex;flex-direction:column;align-items:flex-end;gap:calc(34 * var(--u) + 40px);pointer-events:none;
+  opacity:0;transform:translateY(calc(-10 * var(--u)));transition:opacity 1.4s ease .3s,transform 1.4s cubic-bezier(.22,.61,.36,1) .3s}
+.np.on{opacity:1;transform:none}
+body.leaving .np{opacity:0;transition:opacity .35s ease}
+.np-pill{--u:calc(100vw / 1920 * var(--ui-top) * 0.82);--s1:246,195,227;--s2:255,255,255;--m:#D3B6DB;--e:#F6C3E3;position:relative;top:80px;isolation:isolate;display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  min-width:calc(462 * var(--u));height:calc(64 * var(--u));padding:0 calc(28 * var(--u));border-radius:calc(22.0911 * var(--u));color:#fff;
+  -webkit-backdrop-filter:blur(calc(10 * var(--u))) saturate(1.2);backdrop-filter:blur(calc(10 * var(--u))) saturate(1.2);
+  box-shadow:inset calc(-6.62734 * var(--u)) calc(-6.62734 * var(--u)) calc(11.0456 * var(--u)) rgba(var(--s1),.45),inset 0 calc(-2.20911 * var(--u)) calc(4.41822 * var(--u)) rgba(var(--s2),.4);
+  transition:box-shadow .4s ease}
+.np-pill::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;background:linear-gradient(to right,#fff,var(--m) 50%,var(--e));opacity:.1}
+.np-pill[data-t="gold"]{--s1:255,157,59;--s2:250,255,200;--m:#F9C8B3;--e:#FF9D3B}
+.np-pill[data-t="steel"]{--s1:63,127,177;--s2:201,255,227;--m:#C1C8DF;--e:#98D2FF}
+.np-pill[data-t="low"]{--s1:128,251,255;--s2:211,255,200;--m:#B3F9E4;--e:#3BDBFF}
+.np-pill .dt{font-family:var(--mono);font-size:calc(24 * var(--u));letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.np-pill .dot{margin:0 calc(14 * var(--u));font-size:calc(24 * var(--u))}
+.np-pill .tx{font-family:var(--sans);font-size:calc(22 * var(--u));transition:opacity .35s ease}
+.np-pill.swap .tx,.np-pill.swap .dt{opacity:0}
+.np-pill .dt{transition:opacity .35s ease}
+.lp{--u:calc(100vw / 1920 * var(--ui-top) * 0.78);position:relative;top:30px;width:calc(180 * var(--u));height:calc(269 * var(--u))}
+.lp img{position:absolute;left:0;top:0;display:block;user-select:none}
+.lp-disc{width:100%;height:calc(180 * var(--u));will-change:transform}
+.lp-sleeve{width:100%;height:100%}
+.np-msg{max-width:calc(420 * var(--u));min-height:0;text-align:right;font-size:calc(15 * var(--u));line-height:1.5;color:#ffc9c9;word-break:keep-all;margin-top:calc(-14 * var(--u))}
+.np-msg:empty{display:none}
+
+
+@media (max-width: 860px){
+  body{overflow:auto}
+  .ui{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(40vh,1fr) auto;gap:14px;padding-block:14px;height:auto;min-height:100%}
+  .side{grid-column:1;grid-row:2;width:auto;border-left:0;padding-left:0;max-height:none}
+  .foot{grid-row:4}
+  .tag,svg#leaders{display:none}
+}
+</style>
+</head>
+<body>
+<canvas id="flow" aria-hidden="true"></canvas>
+<canvas id="sky" aria-label="선택한 밤의 수면 데이터로 만든 입자 천체"></canvas>
+<svg id="leaders" aria-hidden="true"><line id="l0"/><line id="l1"/><line id="l2"/></svg>
+<div class="bottom-fade" aria-hidden="true"></div>
+<!-- 오른쪽 위: 고른 날짜 + 그 날의 운세 한 문장(svg 알약) 아래에 LP. 재생 중이면 LP가 돈다 -->
+<aside class="np" id="np" aria-live="polite">
+  <div class="np-pill" id="npPill" data-t="intuit"><span class="dt" id="npDate"></span><span class="dot">·</span><span class="tx" id="npText"></span></div>
+  <div class="lp" id="lp" aria-hidden="true"><img class="lp-disc" id="lpDisc" src="/user-lp-disc.svg" alt="" draggable="false"><img class="lp-sleeve" src="/user-lp-sleeve.svg" alt="" draggable="false"></div>
+  <div class="np-msg" id="npMsg" role="status"></div>
+</aside>
+<span class="state" id="state" aria-live="polite"></span>
+<div class="tag" id="t0"></div><div class="tag" id="t1"></div><div class="tag" id="t2"></div>
+
+<div class="ui">
+  <header class="head">
+    <div class="eyebrow"><a href="/" id="back">← 카드 선택</a></div>
+    <!-- 디자인(svg6): 동그란 사진 + 이름·소개·한마디·평균 칩. 사람마다 내용이 달라 SVG 그림 대신 같은 모양의 실제 요소로 만들었다 -->
+    <div class="profile">
+      <img class="photo" id="photo" alt="" draggable="false">
+      <div class="who"><h1 id="name"></h1><span id="intro"></span></div>
+      <p class="quote" id="quote"></p>
+      <div class="avg"><span>평균 수면 · <b id="avgSleep"></b></span><span>평균 기상 · <b id="avgWake"></b></span></div>
+    </div>
+  </header>
+
+  <aside class="side" aria-label="오늘의 운세" hidden>
+    <div class="eyebrow" id="nightLabel">오늘의 운세</div>
+    <h2 id="headline" aria-live="polite"></h2>
+    <p class="fortune" id="fortune"></p>
+    <div class="typeline" id="typeline"></div>
+    <div class="mix" id="mix" aria-label="유형 비율"></div>
+    <dl class="strip" id="strip"></dl>
+    <details>
+      <summary class="eyebrow">오늘의 악보</summary>
+      <table id="scoreTable"></table>
+      <div style="margin-top:10px">
+        <div class="meter"><span>저음 → 코어</span><span class="bar"><i id="mLow"></i></span></div>
+        <div class="meter"><span>고음 → 궤도</span><span class="bar"><i id="mHigh"></i></span></div>
+      </div>
+    </details>
+  </aside>
+
+  <footer class="foot">
+    <!-- 디자인(svg5): 제목 "Sleep Cycle Calendar" + 유리 날짜 7칸. 칸에 마우스를 올리면 그 날의 운세 한 문장이 옆으로 늘어나며 나온다 -->
+    <div class="cal" role="group" aria-label="밤 선택"><img class="cal-title" src="/user-title.svg" alt="Sleep Cycle Calendar" draggable="false"><div class="nights" id="nights"></div></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+// ColorBends 설정값 (주신 코드와 같은 이름)
+var CFG={rotation:100,speed:1.05,scale:1,frequency:1,warpStrength:2.6,mouseInfluence:1,parallax:0.5,   // 인트로보다 빠르고 크게 휜다(인트로: 0.65·1.7)
+  zoom:0.03,       // 전체가 커졌다 작아지는 폭(1.04~1.10배)
+  blob:0.8,        // 핑크·남색 덩어리가 번지는 최대 세기(인트로 0.6보다 크게)
+  black:0.09,gamma:1.45};   // 검정 깊이: 이 밝기 이하는 완전 검정으로, 어두운 쪽은 더 눌러 준다
+var FIXED_T=(function(v){return v===null?null:parseFloat(v);})(new URLSearchParams(location.search).get("t"));
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var canvas=document.getElementById("flow");
+var gl=canvas.getContext("webgl",{antialias:false,alpha:false,premultipliedAlpha:false});
+if(!gl)return;
+
+var VERT="attribute vec2 a;void main(){gl_Position=vec4(a,0.0,1.0);}";
+var FRAG=[
+"precision highp float;",
+"uniform sampler2D uTex;",
+"uniform vec2 uRes;",
+"uniform float uTime;",
+"uniform vec2 uMouse;",
+"uniform float uMouseOn;",
+"uniform float uRot,uFreq,uWarp,uScale,uMouseInf,uParallax;",
+"uniform float uZoom;",
+"uniform float uBlack,uGamma;",
+"uniform vec4 uPink,uNavy;",   // xy: 덩어리 중심, zw: 가로/세로로 번지는 정도
+// 덩어리 중심 쪽으로 샘플을 당겨 그 색 영역을 부풀린다. 항상 중심과 픽셀 사이에서 색을 가져와서 접히거나 화면 밖을 읽지 않는다
+"vec2 swell(vec2 s,vec4 b,float R,float asp){vec2 d=s-b.xy;float g=exp(-dot(d*vec2(asp,1.0),d*vec2(asp,1.0))/(R*R));return b.xy+d*(1.0-b.zw*g);}",
+"uniform vec2 uCenter;",
+"void main(){",
+" vec2 uv=gl_FragCoord.xy/uRes;",
+" float asp=uRes.x/uRes.y;",
+" vec2 p=(uv-0.5)*vec2(asp,1.0)/uScale;",
+" float t=uTime*2.7;",
+" float c=cos(uRot),s=sin(uRot);",
+" mat2 R=mat2(c,-s,s,c);",
+" mat2 Ri=mat2(c,s,-s,c);",
+" vec2 q=R*p*uFreq;",
+// 반복 도메인 워프: 큰 물결 위에 작은 물결이 겹치며 흐른다
+" vec2 o=q;",
+" float a=0.6;",
+" for(int i=0;i<3;i++){",
+"  float fi=float(i);",
+"  q+=a*vec2(sin(q.y*0.85+t*1.6+fi*1.7),cos(q.x*0.75-t*1.25+fi*2.3));",
+"  a*=0.5;",
+" }",
+" vec2 disp=Ri*(q-o)*0.113*uWarp;",
+// 한 방향으로 지나가는 긴 물결(wavy 띠)
+" float band=sin(o.x*1.5-t*1.8+sin(o.y*1.8+t*0.7)*1.6);",
+" disp+=Ri*vec2(0.25,1.0)*band*0.033*uWarp;",
+// 커서 주변 소용돌이 + 시차
+" vec2 m=(uMouse-0.5)*vec2(asp,1.0);",
+" vec2 d=(uv-0.5)*vec2(asp,1.0)-m;",
+" float f=exp(-dot(d,d)/0.12);",
+" disp+=(vec2(-d.y,d.x)*0.1+d*0.025*sin(t*2.0))*f*uMouseInf*uMouseOn;",
+" disp+=(uMouse-0.5)*vec2(asp,1.0)*0.03*uParallax*uMouseOn;",
+// 가장자리로 갈수록 움직임을 넓고 부드럽게(2차 미분까지 연속) 줄여서
+// 화면이 접히거나 가장자리에서 잘려 생기는 꺾인 선이 없게 한다
+" float ex=clamp(min(uv.x,1.0-uv.x)/0.36,0.0,1.0),ey=clamp(min(uv.y,1.0-uv.y)/0.36,0.0,1.0);",
+" ex=ex*ex*ex*(ex*(ex*6.0-15.0)+10.0); ey=ey*ey*ey*(ey*(ey*6.0-15.0)+10.0);",
+" disp*=ex*ey;",
+" vec2 suv=uv-disp/vec2(asp,1.0);",
+// 천천히 커졌다 작아지며(줌) 초점이 떠다닌다. 항상 1.03배 이상 확대라 화면 밖을 가져오지 않는다
+" suv=swell(suv,uPink,0.45,asp);",
+" suv=swell(suv,uNavy,0.5,asp);",
+" suv=uCenter+(suv-0.5)/uZoom;",
+" vec3 col=texture2D(uTex,suv).rgb;",
+// 어두운 부분을 더 검게: 바닥을 끌어내리고 감마로 어두운 쪽만 더 누른다(밝은 빛은 거의 그대로)
+" col=pow(clamp((col-uBlack)/(1.0-uBlack),0.0,1.0),vec3(uGamma));",
+" gl_FragColor=vec4(col,1.0);",
+"}"
+].join("\n");
+
+function sh(type,src){var o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);
+  if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o;}
+var prog=gl.createProgram();
+gl.attachShader(prog,sh(gl.VERTEX_SHADER,VERT));
+gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FRAG));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(prog));return;}
+gl.useProgram(prog);
+var buf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+var aLoc=gl.getAttribLocation(prog,"a");
+gl.enableVertexAttribArray(aLoc);
+gl.vertexAttribPointer(aLoc,2,gl.FLOAT,false,0,0);
+var U={};
+["uTex","uRes","uTime","uMouse","uMouseOn","uRot","uFreq","uWarp","uScale","uMouseInf","uParallax","uZoom","uCenter","uPink","uNavy","uBlack","uGamma"].forEach(function(n){U[n]=gl.getUniformLocation(prog,n);});
+gl.uniform1i(U.uTex,0);
+gl.uniform1f(U.uRot,CFG.rotation*Math.PI/180);
+gl.uniform1f(U.uFreq,CFG.frequency);
+gl.uniform1f(U.uWarp,CFG.warpStrength);
+gl.uniform1f(U.uScale,CFG.scale);
+gl.uniform1f(U.uMouseInf,CFG.mouseInfluence);
+gl.uniform1f(U.uParallax,CFG.parallax);
+gl.uniform1f(U.uBlack,CFG.black);
+gl.uniform1f(U.uGamma,CFG.gamma);
+
+function resize(){
+  var dpr=Math.min(window.devicePixelRatio||1,1.5);
+  var w=Math.max(2,Math.round(innerWidth*dpr)),h=Math.max(2,Math.round(innerHeight*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  gl.viewport(0,0,canvas.width,canvas.height);
+}
+addEventListener("resize",resize);
+
+// 커서: 부드럽게 따라가도록 목표값과 현재값을 따로 둔다
+var target={x:0.5,y:0.5,on:0},mouse={x:0.5,y:0.5,on:0};
+addEventListener("pointermove",function(e){target.x=e.clientX/innerWidth;target.y=1-e.clientY/innerHeight;target.on=1;});
+document.addEventListener("pointerleave",function(){target.on=0;});
+addEventListener("blur",function(){target.on=0;});
+
+// 배경 SVG를 1920x1080 텍스처로 굽는다 (SVG의 반투명 검정 막이 흰 바탕 위에 얹힌 색 그대로)
+fetch("/user-bg.svg").then(function(r){return r.blob();}).then(function(blob){
+  var url=URL.createObjectURL(blob),img=new Image();
+  img.onload=function(){
+    var c2=document.createElement("canvas");c2.width=1920;c2.height=1080;
+    var x=c2.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,1920,1080);x.drawImage(img,0,0,1920,1080);
+    URL.revokeObjectURL(url);
+    var tex=gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D,tex);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,c2);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    start();
+  };
+  img.src=url;
+}).catch(function(err){console.warn("gradient motion off:",err);});
+
+function start(){
+  resize();
+  var t0=performance.now(),last=t0,clock=0;
+  function frame(now){
+    var dt=Math.min(0.05,(now-last)/1000);last=now;
+    clock+=dt*CFG.speed*(reduce?0.15:1);
+    if(FIXED_T!==null)clock=FIXED_T*CFG.speed;   // 확인용: ?t=초 로 특정 시점 고정
+    var k=1-Math.pow(0.001,dt);           // 약 1초에 걸쳐 따라감
+    mouse.x+=(target.x-mouse.x)*k;mouse.y+=(target.y-mouse.y)*k;mouse.on+=(target.on-mouse.on)*k;
+    gl.uniform2f(U.uRes,canvas.width,canvas.height);
+    gl.uniform1f(U.uTime,clock);
+    var z=1.07+CFG.zoom*Math.sin(clock*0.9);                 // 1.04~1.10배
+    var T=clock*2.0,B=CFG.blob/0.6;
+    // 왼쪽 핑크(화면 왼쪽 가운데)와 오른쪽 남색(오른쪽 아래) 덩어리: 중심이 떠다니고, 가로·세로로 따로 부풀었다 줄어든다
+    gl.uniform4f(U.uPink,0.05+0.03*Math.sin(0.37*T),0.42+0.10*Math.sin(0.29*T+1.0),
+      B*(0.35+0.25*Math.sin(0.41*T)),B*(0.25+0.2*Math.sin(0.33*T+2.0)));
+    gl.uniform4f(U.uNavy,0.92+0.03*Math.sin(0.31*T+2.0),0.33+0.10*Math.sin(0.27*T),
+      B*(0.35+0.25*Math.sin(0.38*T+1.0)),B*(0.3+0.2*Math.sin(0.35*T+0.5)));
+    var room=Math.max(0,0.5-0.5/z-0.012)*0.8;               // 확대된 만큼만 초점 이동(가장자리 테두리 안 보이게)
+    gl.uniform1f(U.uZoom,z);
+    gl.uniform2f(U.uCenter,0.5+room*Math.sin(clock*0.55),0.5+room*Math.cos(clock*0.43));
+    gl.uniform2f(U.uMouse,mouse.x,mouse.y);
+    gl.uniform1f(U.uMouseOn,reduce?0:mouse.on);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  canvas.classList.add("on");
+}
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+<script src="/lib/saju.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var Saju=window.Saju,PAL=Saju.PAL,TYPES=Saju.TYPES,clamp=Saju.clamp,rng=Saju.rng;
+var USER_ID=decodeURIComponent(location.pathname.split("/").filter(Boolean)[1]||"");
+
+/* ───────────── 4. 천체 (Three.js 입자) — 기존 데모와 같은 형태·셰이더 ───────────── */
+var canvas=$("sky");
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:false,alpha:true,powerPreference:"high-performance"});
+renderer.setClearColor(0x000000,0);   // 투명하게 비워 뒤의 흐르는 배경이 보이게 한다
+var DPR=Math.min(window.devicePixelRatio||1,2);renderer.setPixelRatio(DPR);
+var scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(38,1,0.1,60);
+var group=new THREE.Group();scene.add(group);
+var N_CORE=170000,N_ORB=130000,N_GL=6*2600,N=N_CORE+N_ORB+N_GL;
+var pos=new Float32Array(N*3),aA=new Float32Array(N*4),aKind=new Float32Array(N),aRnd=new Float32Array(N);
+(function fill(){
+  var r=rng(20261120),i,k=0;
+  for(i=0;i<N_CORE;i++,k++){var u=r()*2-1,t=r()*6.2831853,s=Math.sqrt(1-u*u);
+    pos[k*3]=s*Math.cos(t);pos[k*3+1]=u;pos[k*3+2]=s*Math.sin(t);
+    aA[k*4]=Math.floor(r()*5);aA[k*4+3]=r();aKind[k]=0;aRnd[k]=r();}
+  for(i=0;i<N_ORB;i++,k++){aA[k*4]=r()*6.2831853;var s2=r()*2-1;aA[k*4+1]=s2*Math.sqrt(Math.abs(s2));
+    aA[k*4+2]=Math.floor(r()*3);aA[k*4+3]=r();aKind[k]=1;aRnd[k]=r();}
+  for(i=0;i<N_GL;i++,k++){pos[k*3]=r()*2-1;pos[k*3+1]=r()*2-1;pos[k*3+2]=r()*2-1;
+    aA[k*4]=Math.floor(i/2600);aA[k*4+1]=Math.pow(r(),0.8);aA[k*4+3]=r();aKind[k]=2;aRnd[k]=r();}
+})();
+var geo=new THREE.BufferGeometry();
+geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+geo.setAttribute("aA",new THREE.BufferAttribute(aA,4));
+geo.setAttribute("aKind",new THREE.BufferAttribute(aKind,1));
+geo.setAttribute("aRnd",new THREE.BufferAttribute(aRnd,1));
+var U={uTime:{value:0},uLow:{value:0},uHigh:{value:0},uLevel:{value:0},uGlitch:{value:0},
+  uCoreR:{value:0.9},uCoreDen:{value:1},uOrbW:{value:0.3},uOrbDen:{value:1},uWakeN:{value:1},
+  uWakeAng:{value:[0,0,0,0,0,0]},uSize:{value:1},uBright:{value:1},uCam:{value:8},
+  uAccent:{value:new THREE.Color("#7d88e8")}};
+var NOISE=[
+"vec3 mod289(vec3 x){return x-floor(x*(1.0/289.0))*289.0;}",
+"vec4 mod289(vec4 x){return x-floor(x*(1.0/289.0))*289.0;}",
+"vec4 permute(vec4 x){return mod289(((x*34.0)+1.0)*x);}",
+"vec4 taylorInvSqrt(vec4 r){return 1.79284291400159-0.85373472095314*r;}",
+"float snoise(vec3 v){const vec2 C=vec2(1.0/6.0,1.0/3.0);const vec4 D=vec4(0.0,0.5,1.0,2.0);",
+" vec3 i=floor(v+dot(v,C.yyy));vec3 x0=v-i+dot(i,C.xxx);vec3 g=step(x0.yzx,x0.xyz);vec3 l=1.0-g;",
+" vec3 i1=min(g.xyz,l.zxy);vec3 i2=max(g.xyz,l.zxy);vec3 x1=x0-i1+C.xxx;vec3 x2=x0-i2+C.yyy;vec3 x3=x0-D.yyy;",
+" i=mod289(i);vec4 p=permute(permute(permute(i.z+vec4(0.0,i1.z,i2.z,1.0))+i.y+vec4(0.0,i1.y,i2.y,1.0))+i.x+vec4(0.0,i1.x,i2.x,1.0));",
+" float n_=0.142857142857;vec3 ns=n_*D.wyz-D.xzx;vec4 j=p-49.0*floor(p*ns.z*ns.z);vec4 x_=floor(j*ns.z);vec4 y_=floor(j-7.0*x_);",
+" vec4 x=x_*ns.x+ns.yyyy;vec4 y=y_*ns.x+ns.yyyy;vec4 h=1.0-abs(x)-abs(y);vec4 b0=vec4(x.xy,y.xy);vec4 b1=vec4(x.zw,y.zw);",
+" vec4 s0=floor(b0)*2.0+1.0;vec4 s1=floor(b1)*2.0+1.0;vec4 sh=-step(h,vec4(0.0));",
+" vec4 a0=b0.xzyw+s0.xzyw*sh.xxyy;vec4 a1=b1.xzyw+s1.xzyw*sh.zzww;",
+" vec3 p0=vec3(a0.xy,h.x);vec3 p1=vec3(a0.zw,h.y);vec3 p2=vec3(a1.xy,h.z);vec3 p3=vec3(a1.zw,h.w);",
+" vec4 norm=taylorInvSqrt(vec4(dot(p0,p0),dot(p1,p1),dot(p2,p2),dot(p3,p3)));p0*=norm.x;p1*=norm.y;p2*=norm.z;p3*=norm.w;",
+" vec4 m=max(0.6-vec4(dot(x0,x0),dot(x1,x1),dot(x2,x2),dot(x3,x3)),0.0);m=m*m;",
+" return 42.0*dot(m*m,vec4(dot(p0,x0),dot(p1,x1),dot(p2,x2),dot(p3,x3)));}"].join("\n");
+var VERT=[
+"attribute vec4 aA;attribute float aKind;attribute float aRnd;",
+"uniform float uTime,uLow,uHigh,uLevel,uGlitch,uCoreR,uCoreDen,uOrbW,uOrbDen,uWakeN,uSize,uBright,uCam;",
+"uniform float uWakeAng[6];uniform vec3 uAccent;varying vec3 vCol;",
+NOISE,
+"const vec3 TEAL=vec3(0.13,0.74,0.78);const vec3 CYAN=vec3(0.62,0.93,0.93);const vec3 CRIM=vec3(0.86,0.13,0.2);",
+"const vec3 MAROON=vec3(0.36,0.1,0.14);const vec3 WHITE=vec3(0.96,0.9,0.89);const vec3 GOLD=vec3(0.95,0.72,0.34);",
+"const float EA=2.45;const float EB=1.85;",
+"vec3 ell(float th){return vec3(EA*cos(th),0.0,EB*sin(th));}",
+"void main(){",
+" vec3 p;float n1=0.0;float n2=0.0;float bias=0.0;float vis=1.0;vec3 col;",
+" if(aKind<0.5){",                                   // 중력 코어 = 깊은 수면
+"  vec3 d=position;float L=aA.x;float shell=mix(0.4,1.0,L/4.0);",
+"  vec3 q=d*1.2+vec3(L*7.3,L*3.1,-L*5.7);",
+"  n1=snoise(q+vec3(0.0,uTime*0.11,uTime*0.07));",
+"  n2=snoise(d*3.6+vec3(L*11.0)+vec3(uTime*0.16));",
+"  float nh=snoise(d*1.9+vec3(-L*4.1,L*2.3,L*6.7)+vec3(uTime*0.05,0.0,-uTime*0.04));",
+"  float amp=0.34+0.24*uLow;",
+"  float r=uCoreR*(shell*(1.0+0.11*uLow)+amp*n1*shell+0.04*n2+(aRnd-0.5)*0.022);",
+"  float a=0.55*n1+uTime*0.05*(1.0-L*0.13);float ca=cos(a);float sa=sin(a);",
+"  p=vec3(d.x*ca-d.z*sa,d.y,d.x*sa+d.z*ca)*r;",
+"  bias=(L/4.0-0.5)*1.25+0.05;vis=step(aA.w,uCoreDen)*step(-0.18-0.5*(1.0-L/4.0),nh);",
+" }else if(aKind<1.5){",                             // 파동 궤도 = 렘 수면
+"  float th=aA.x+uTime*0.03;float s=aA.y;float L=aA.z;",
+"  vec3 c=ell(th);vec3 rh=normalize(c);vec3 up=vec3(0.0,1.0,0.0);",
+"  float ph=2.0*th+L*2.094+uTime*0.14;",
+"  vec3 ac=cos(ph)*rh+sin(ph)*up;vec3 nr=-sin(ph)*rh+cos(ph)*up;",
+"  n1=snoise(vec3(cos(th)*1.7,sin(th)*1.7,s*0.9+L*3.0)+vec3(uTime*0.1,0.0,uTime*0.13));",
+"  n2=snoise(vec3(cos(th)*6.0,sin(th)*6.0,s*3.0+L)+vec3(uTime*0.4));",
+"  p=c+ac*s*uOrbW+nr*(n1*(0.2+0.2*uHigh)+n2*0.03*(1.0+3.5*uHigh))+rh*n1*0.14+(aRnd-0.5)*0.02*up;",
+"  bias=(L-1.0)*0.6-0.12;vis=step(aA.w,uOrbDen);",
+" }else{",                                           // 궤도 이탈 = 각성
+"  float idx=aA.x;float u=aA.y;float ang=0.0;",
+"  for(int i=0;i<6;i++){if(abs(float(i)-idx)<0.5)ang=uWakeAng[i];}",
+"  ang+=uTime*0.03;vec3 c=ell(ang);vec3 rh=normalize(c);vec3 tg=normalize(vec3(-EA*sin(ang),0.0,EB*cos(ang)));",
+"  float t1=abs(fract(u*4.5+idx*0.37)-0.5)*2.0-0.5;float t2=abs(fract(u*3.1+idx*0.61+0.25)-0.5)*2.0-0.5;",
+"  float env=smoothstep(0.0,0.2,u);",
+"  p=c+rh*u*0.95+vec3(0.0,1.0,0.0)*t1*0.34*env+tg*t2*0.3*env+position*(0.03+0.05*uGlitch)*(0.4+u);",
+"  n1=0.6-u;n2=aRnd-0.5;vis=step(idx+0.5,uWakeN);",
+" }",
+" float v=n1*0.7+n2*0.25+bias;",
+" col=mix(CRIM,TEAL,smoothstep(-0.25,0.2,v));",
+" col=mix(col,MAROON,smoothstep(0.05,-0.75,n1)*0.65);",
+" float crest=smoothstep(0.3,0.78,n1);",
+" col=mix(col,mix(WHITE,CYAN,step(0.0,v)*0.55),crest*0.8);",
+" if(aKind>1.5){col=mix(GOLD,WHITE,0.25+0.5*uGlitch);}",
+" if(aRnd>0.9){col=mix(col,uAccent,0.25+0.6*crest);}",
+" col*=(0.66+0.44*aRnd)*uBright*(1.0+0.3*uLevel);",
+" vec4 mv=modelViewMatrix*vec4(p,1.0);float depth=-mv.z;",
+" col*=0.22+0.78*smoothstep(uCam+3.0,uCam-2.0,depth);",
+" vCol=col;gl_Position=projectionMatrix*mv;",
+" gl_PointSize=max(1.0,uSize/depth*(0.75+0.5*aRnd));",
+" if(vis<0.5){gl_Position=vec4(3.0,3.0,3.0,1.0);gl_PointSize=0.0;}",
+"}"].join("\n");
+var FRAG="precision mediump float;varying vec3 vCol;void main(){vec2 c=gl_PointCoord-0.5;float r=dot(c,c);if(r>0.25)discard;gl_FragColor=vec4(vCol*(1.0-r*1.6),1.0);}";
+var mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:VERT,fragmentShader:FRAG,depthTest:true,depthWrite:true,transparent:false});
+var points=new THREE.Points(geo,mat);points.frustumCulled=false;group.add(points);
+
+var view={yaw:0.5,pitch:0.62,drag:false,px:0,py:0,auto:true,base:8.3,zoom:1,zoomT:1,pts:{},pinch:0};
+var ZMIN=0.3,ZMAX=1.5,CAM_BASE=5.4;   // 카메라 거리(작을수록 천체가 크게 보임, 데모는 8.3)
+function setZoom(z){view.zoomT=clamp(z,ZMIN,ZMAX);}
+function resize(){
+  var w=window.innerWidth,h=window.innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;
+  view.base=CAM_BASE*Math.max(1,1.03/camera.aspect);view.cy=w<860?0.4:-0.35;
+  camera.position.set(0,view.cy,view.base*view.zoom);camera.lookAt(0,view.cy,0);camera.updateProjectionMatrix();
+  U.uCam.value=view.base*view.zoom;U.uSize.value=0.0125*h*DPR/(2*Math.tan(camera.fov*Math.PI/360));
+}
+window.addEventListener("resize",resize);resize();
+function pinchDist(){var k=Object.keys(view.pts);if(k.length<2)return 0;var a=view.pts[k[0]],b=view.pts[k[1]];return Math.hypot(a.x-b.x,a.y-b.y);}
+canvas.addEventListener("pointerdown",function(e){view.pts[e.pointerId]={x:e.clientX,y:e.clientY};view.drag=true;view.px=e.clientX;view.py=e.clientY;
+  view.pinch=pinchDist();try{canvas.setPointerCapture(e.pointerId);}catch(err){}});
+canvas.addEventListener("pointermove",function(e){if(!view.pts[e.pointerId])return;view.pts[e.pointerId]={x:e.clientX,y:e.clientY};
+  if(Object.keys(view.pts).length>=2){var d=pinchDist();if(view.pinch>0&&d>0)setZoom(view.zoomT*view.pinch/d);view.pinch=d;return;}
+  view.yaw+=(e.clientX-view.px)*0.006;view.pitch=clamp(view.pitch+(e.clientY-view.py)*0.005,-0.2,1.45);view.px=e.clientX;view.py=e.clientY;});
+function pointerEnd(e){delete view.pts[e.pointerId];var k=Object.keys(view.pts);view.pinch=0;view.drag=k.length>0;
+  if(k.length===1){view.px=view.pts[k[0]].x;view.py=view.pts[k[0]].y;}}
+canvas.addEventListener("pointerup",pointerEnd);
+canvas.addEventListener("pointercancel",pointerEnd);
+canvas.addEventListener("wheel",function(e){e.preventDefault();setZoom(view.zoomT*Math.exp(e.deltaY*(e.ctrlKey?0.01:0.0014)));},{passive:false});
+canvas.addEventListener("dblclick",function(){setZoom(1);});
+
+/* ───────────── 5. 알람 (Tone.js 연주) ───────────── */
+var audio={on:false,nodes:[],fft:null,master:null,token:0,low:0,high:0,level:0,glitch:0,avgL:0,avgH:0};
+function keep(n){audio.nodes.push(n);return n;}
+function tr(note,semi){return Tone.Frequency(note).transpose(semi).toNote();}
+
+// 4가지 소리 세트를 한 곡으로 섞는다: mp3를 겹치지 않고, 대표 유형의 키·화음 위에 네 유형의 리듬 층을 비율만큼 얹는다
+async function startAudio(A){
+  var my=++audio.token;
+  await Tone.start();
+  stopAudio(true);
+  var S=A.score,P=A.P,type=A.main,R=rng(A.seed),T=Tone.Transport;   // seed = 사용자 id + 날짜 → 같은 밤은 항상 같은 곡
+  var bpm=S.bpm,beat=60/bpm,bar=beat*4,loopLen=bar*16;
+  T.bpm.value=bpm;
+  // 대표 유형의 으뜸음(옥타브만 바꿔 쓴다): 킥·심장 박동도 이 키로 이조
+  var tonic=Tone.Frequency(P.chords[0][0]).toNote().replace(/-?\d+$/,"");
+
+  var master=keep(new Tone.Gain(0)),limiter=keep(new Tone.Limiter(-3)),fft=keep(new Tone.FFT(512));
+  var gate=keep(new Tone.Gain(1));
+  var reverb=keep(new Tone.Reverb({decay:S.reverbDecay,wet:S.reverbWet}));       // 잔향도 4유형 가중 평균
+  await reverb.ready;
+  if(my!==audio.token){audio.nodes.forEach(function(n){try{n.dispose();}catch(e){}});audio.nodes=[];return;}
+  gate.connect(master);reverb.connect(gate);master.connect(limiter);limiter.toDestination();master.connect(fft);
+  fft.smoothing=0.45;
+
+  // 층 1 · 패드 (화음 = 대표 유형, 밝기 = 수면 품질 + 4유형 가중 평균)
+  var padF=keep(new Tone.Filter(S.padCutoff,"lowpass"));padF.connect(reverb);
+  var pad=keep(new Tone.PolySynth(Tone.Synth,{oscillator:{type:"fatsawtooth",count:3,spread:22},
+    envelope:{attack:1.4,decay:0.6,sustain:0.8,release:2.8}}));
+  pad.volume.value=type==="intuit"?-27:-23;pad.connect(padF);
+
+  // 층 2 · 저음 드론 (두께 = 깊은 수면)
+  var droneF=keep(new Tone.Filter(S.droneCutoff,"lowpass")),droneG=keep(new Tone.Gain(0.16*S.droneThick));
+  droneF.connect(droneG);droneG.connect(gate);
+  var voices=S.droneThick>1.3?4:S.droneThick>0.8?3:2,ratios=[1,2,2.006,3],types=["sine","sine","triangle","sine"],dr=[];
+  for(var v=0;v<voices;v++){var o=keep(new Tone.Oscillator(Tone.Frequency(P.chords[0][0]).toFrequency()*ratios[v],types[v]));
+    o.volume.value=v===3?-14:-4;o.connect(droneF);o.start();dr.push(o);}
+
+  // 층 3 · 벨 (간격 = 렘 수면 × 4유형 가중 평균)
+  var bell=keep(new Tone.PolySynth(Tone.FMSynth,{harmonicity:type==="intuit"?5.07:3.01,modulationIndex:type==="intuit"?6:10,
+    envelope:{attack:0.002,decay:type==="low"?2.6:1.5,sustain:0,release:1.6},
+    modulationEnvelope:{attack:0.002,decay:0.35,sustain:0,release:0.4}}));
+  bell.volume.value=type==="low"?-20:-17;bell.connect(reverb);
+
+  function chordAt(t){return P.chords[Math.floor(t/(bar*2))%4];}
+  for(var c=0;c<8;c++){(function(c){var ch=P.chords[c%4],t0=c*bar*2;
+    T.schedule(function(time){pad.triggerAttackRelease(ch[1],bar*2*0.97,time,0.5);
+      var f=Tone.Frequency(ch[0]).toFrequency();dr.forEach(function(o,i){o.frequency.rampTo(f*ratios[i],0.7,time);});},t0);
+  })(c);}
+  var tb=S.bellGap*0.5;
+  while(tb<loopLen-0.2){(function(t0,pick,oct){
+    T.schedule(function(time){var ch=chordAt(t0)[1];bell.triggerAttackRelease(tr(ch[Math.floor(pick*ch.length)],oct),1.4,time,0.55);},t0);
+  })(tb,R(),type==="low"?0:(R()<0.4?24:12));tb+=S.bellGap*(0.85+0.3*R());}
+
+  // 층 4 · 리듬·질감: 네 유형의 대표 층을 모두 만들고 볼륨 = 그 유형의 비율 (0.05 미만은 꺼짐)
+  function layerBus(t,dest){var g=keep(new Tone.Gain(S.layers[t]));g.connect(dest);return g;}
+  if(S.layers.gold){                                   // 황금 활력 = 상승 아르페지오
+    var dly=keep(new Tone.FeedbackDelay(beat*0.75,0.28));dly.wet.value=0.25;dly.connect(reverb);
+    var arp=keep(new Tone.Synth({oscillator:{type:"triangle"},envelope:{attack:0.004,decay:0.28,sustain:0,release:0.3}}));
+    arp.volume.value=-15;arp.connect(layerBus("gold",dly));var seq=[0,1,2,3,2,3,1,2],up=[0,0,0,0,12,12,12,0];
+    for(var i=0;i<16*8;i++){(function(i){var t0=i*beat/2;
+      T.schedule(function(time){var ch=chordAt(t0)[1];arp.triggerAttackRelease(tr(ch[seq[i%8]%ch.length],up[i%8]+12),"16n",time,i%4===0?0.8:0.5);},t0);})(i);}
+  }
+  if(S.layers.steel){                                  // 강철 체력 = 킥과 베이스 반복
+    var steelBus=layerBus("steel",gate),kickNote=tonic+"1";
+    var kick=keep(new Tone.MembraneSynth({pitchDecay:0.04,octaves:5,envelope:{attack:0.001,decay:0.42,sustain:0,release:0.4}}));
+    kick.volume.value=-9;kick.connect(steelBus);
+    var bassF=keep(new Tone.Filter(520,"lowpass"));bassF.connect(steelBus);
+    var bass=keep(new Tone.MonoSynth({oscillator:{type:"sawtooth"},envelope:{attack:0.005,decay:0.18,sustain:0.25,release:0.15},
+      filterEnvelope:{attack:0.005,decay:0.12,sustain:0.3,baseFrequency:120,octaves:2.2}}));
+    bass.volume.value=-17;bass.connect(bassF);var kp=[0,1.5,2,3.5],bp=[0,0,12,0,0,7,0,12];
+    for(var b=0;b<16;b++){kp.forEach(function(k){T.schedule(function(time){kick.triggerAttackRelease(kickNote,"8n",time,0.9);},b*bar+k*beat);});
+      for(var e=0;e<8;e++){(function(t0,semi){T.schedule(function(time){bass.triggerAttackRelease(tr(chordAt(t0)[0],12+semi),"16n",time,0.7);},t0);})(b*bar+e*beat/2,bp[e]);}}
+  }
+  if(S.layers.intuit){                                 // 번뜩이는 직관 = 유리 벨 반짝임
+    var glass=keep(new Tone.PolySynth(Tone.FMSynth,{harmonicity:7.1,modulationIndex:4,
+      envelope:{attack:0.001,decay:0.5,sustain:0,release:0.6},modulationEnvelope:{attack:0.001,decay:0.15,sustain:0,release:0.2}}));
+    glass.volume.value=-21;glass.connect(layerBus("intuit",reverb));var tc=1.2;
+    while(tc<loopLen-1){var cnt=3+Math.floor(R()*4),gap=0.06+R()*0.05;
+      for(var g=0;g<cnt;g++){(function(t0,pick){T.schedule(function(time){var ch=chordAt(t0)[1];
+        glass.triggerAttackRelease(tr(ch[Math.floor(pick*ch.length)],24),"16n",time,0.4+0.3*pick);},t0);})(tc+g*gap,R());}
+      tc+=2.2+R()*2.6;}
+  }
+  if(S.layers.low){                                    // 방전 주의보 = 느린 심장 박동과 숨소리
+    var heartNote=tonic+"0";
+    var heart=keep(new Tone.MembraneSynth({pitchDecay:0.02,octaves:2.5,envelope:{attack:0.004,decay:0.5,sustain:0,release:0.5}}));
+    heart.volume.value=-13;heart.connect(layerBus("low",gate));
+    for(var h=0;h<16;h++){(function(t0){T.schedule(function(time){heart.triggerAttackRelease(heartNote,"8n",time,0.8);
+      heart.triggerAttackRelease(heartNote,"8n",time+0.3,0.45);},t0);})(h*bar);}
+    var breath=keep(new Tone.Noise("pink")),bf=keep(new Tone.Filter(520,"bandpass")),bg=keep(new Tone.Gain(0));
+    var lfo=keep(new Tone.LFO(0.13,0,0.05));breath.connect(bf);bf.connect(bg);bg.connect(layerBus("low",reverb));lfo.connect(bg.gain);lfo.start();breath.start();
+  }
+
+  // 끊김 위치 = 깬 시각 (취침→기상 사이 위치를 곡 길이로 환산)
+  S.wakes.forEach(function(f){var t0=f*loopLen;
+    T.schedule(function(time){gate.gain.cancelScheduledValues(time);gate.gain.setValueAtTime(1,time);
+      gate.gain.linearRampToValueAtTime(0.08,time+0.22);gate.gain.linearRampToValueAtTime(1,time+1.5);
+      Tone.Draw.schedule(function(){audio.glitch=1;},time);},t0);});
+
+  T.loop=true;T.loopStart=0;T.loopEnd=loopLen;T.position=0;
+  master.gain.rampTo(0.9,6);                          // 데모용 6초 페이드인 (실제 알람은 2분)
+  T.start("+0.05");
+  audio.on=true;audio.fft=fft;audio.master=master;
+}
+function stopAudio(silent){
+  try{Tone.Transport.stop();Tone.Transport.cancel(0);}catch(e){}
+  var old=audio.nodes;audio.nodes=[];audio.fft=null;audio.on=false;
+  old.forEach(function(n){try{if(n.stop)n.stop();}catch(e){}});
+  setTimeout(function(){old.forEach(function(n){try{n.dispose();}catch(e){}});},silent?0:80);
+}
+
+/* ───────────── 6. 화면 연결 ───────────── */
+var USER=null,DATA=null,cur=-1,A=null,labelsOn=true,target={coreR:0.9,coreDen:1,orbW:0.3,orbDen:1},fortuneToken=0;
+function fmt(min){return Math.floor(min/60)+"시간 "+(min%60)+"분";}
+function delta(d){return d===0?"평소와 같음":"평소보다 "+Math.abs(d)+"분 "+(d>0?"많음":"적음");}
+function dayLabel(d){return (+d.slice(0,2))+"월 "+(+d.slice(3))+"일 밤";}
+function chip(t,r,sub){return "<span class=\"chip"+(sub?" sub":"")+"\" style=\"--c:"+PAL[t].color+"\"><i></i>"+PAL[t].name+" "+Math.round(r*100)+"%</span>";}
+
+function logRatios(A){
+  var row={};TYPES.forEach(function(t){row[PAL[t].name]=+A.ratios[t].toFixed(3);});
+  console.log("[수면 사주] "+USER.name+" "+A.n.date+" · z깊은 "+A.zd.toFixed(2)+" · z렘 "+A.zr.toFixed(2)+
+    " · 대표 "+PAL[A.main].name+(A.mixed?" + 섞인 "+PAL[A.mixed].name:""),row);
+}
+function showFortune(F,wait){
+  if(A)setPill(A.n.date,F.headline,A.main);
+  $("headline").textContent=F.headline;$("fortune").textContent=F.wellness_fortune;
+  $("headline").classList.toggle("wait",!!wait);$("fortune").classList.toggle("wait",!!wait);
+}
+function loadFortune(A){
+  var my=++fortuneToken;
+  showFortune(Saju.fallback(A),true);
+  fetch("/api/fortune",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:USER.id,date:A.n.date})})
+    .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json();})
+    .then(function(F){if(my===fortuneToken)showFortune(F,false);})
+    .catch(function(){if(my===fortuneToken)showFortune(Saju.fallback(A),false);});
+}
+
+function select(i){
+  if(i===cur)return;
+  cur=i;A=Saju.analyse(USER,USER.nights[i].date);var n=A.n,S=A.score;
+  logRatios(A);
+  document.documentElement.style.setProperty("--accent",A.color);
+  U.uAccent.value.set(A.color);
+  $("nightLabel").textContent="오늘의 운세 · "+dayLabel(n.date);
+  loadFortune(A);
+  $("typeline").innerHTML=chip(A.main,A.ratios[A.main])+(A.mixed?chip(A.mixed,A.ratios[A.mixed],true):"");
+  $("mix").innerHTML=TYPES.map(function(t){return "<div style=\"--c:"+PAL[t].color+"\"><span>"+PAL[t].name+"</span><span class=\"bar\"><i style=\"transform:scaleX("+A.ratios[t].toFixed(4)+")\"></i></span><b>"+Math.round(A.ratios[t]*100)+"%</b></div>";}).join("");
+  $("strip").innerHTML=
+    "<div><dt>총 수면</dt><dd>"+fmt(n.total)+"<small>취침 "+n.bed+" · 기상 "+n.wake+"</small></dd></div>"+
+    "<div><dt>수면 품질</dt><dd>"+n.quality+"점</dd></div>"+
+    "<div><dt>깊은 수면</dt><dd>"+n.deep+"분<small>"+delta(A.dDeep)+" · "+Saju.degree(A.zd)+"</small></dd></div>"+
+    "<div><dt>렘 수면</dt><dd>"+n.rem+"분<small>"+delta(A.dRem)+" · "+Saju.degree(A.zr)+"</small></dd></div>"+
+    "<div><dt>깬 횟수</dt><dd>"+n.wakeCount+"회<small>"+(n.wakeCount?n.wakeTimes.map(Saju.clockWord).join(", "):"한 번도 깨지 않음")+"</small></dd></div>"+
+    "<div><dt>코골이</dt><dd>"+n.snore+"분</dd></div>";
+  var wk=S.wakes.length?S.wakes.map(function(f){return "곡의 "+Math.round(f*100)+"%";}).join(", "):"없음";
+  $("scoreTable").innerHTML=
+    "<tr><th>화음·키</th><td>"+A.P.name+"<small>"+A.P.key+" (대표 유형)</small></td></tr>"+
+    "<tr><th>템포</th><td>"+S.bpm+" bpm<small>수면 품질 "+n.quality+"점 · 4유형 가중 평균</small></td></tr>"+
+    "<tr><th>밝기</th><td>"+S.padCutoff.toLocaleString()+" Hz<small>수면 품질 · 4유형 가중 평균</small></td></tr>"+
+    "<tr><th>드론 두께</th><td>"+S.droneThick.toFixed(2)+"배<small>깊은 수면 "+delta(A.dDeep)+"</small></td></tr>"+
+    "<tr><th>벨 간격</th><td>"+S.bellGap.toFixed(1)+"초<small>렘 수면 "+n.rem+"분 (평소 "+Math.round(A.avgRem)+"분)</small></td></tr>"+
+    "<tr><th>리듬 층</th><td>"+TYPES.filter(function(t){return S.layers[t];}).map(function(t){return Math.round(S.layers[t]*100)+"%";}).join(" + ")+
+      "<small>"+TYPES.filter(function(t){return S.layers[t];}).map(function(t){return PAL[t].layer;}).join(" + ")+"</small></td></tr>"+
+    "<tr><th>끊김 위치</th><td>"+wk+"<small>"+(n.wakeCount?n.wakeTimes.join(", ")+" 깸":"끊긴 곳 없이 이어짐")+"</small></td></tr>";
+  target.coreR=0.6+0.5*clamp((n.deep-45)/50,0,1);target.coreDen=0.42+0.58*clamp((n.deep-45)/50,0,1);
+  target.orbW=0.13+0.34*clamp((n.rem-55)/65,0,1);target.orbDen=0.42+0.58*clamp((n.rem-55)/65,0,1);
+  U.uWakeN.value=Math.min(6,n.wakeCount);
+  var ang=[0,0,0,0,0,0];S.wakes.slice(0,6).forEach(function(f,k){ang[k]=f*6.2831853-1.2;});U.uWakeAng.value=ang;
+  U.uBright.value=0.72+0.4*(n.quality/100);
+  $("t0").innerHTML="<b>중력 코어</b> · 깊은 수면 "+n.deep+"분<br><span>분량만큼 커지고 촘촘해지는 중심</span>";
+  $("t1").innerHTML="<b>파동 궤도</b> · 렘 수면 "+n.rem+"분<br><span>분량만큼 넓어지는 띠</span>";
+  $("t2").innerHTML="<b>궤도 이탈</b> · 깬 횟수 "+n.wakeCount+"회<br><span>깬 시각마다 튀어나오는 줄기</span>";
+  Array.prototype.forEach.call($("nights").children,function(b,j){b.setAttribute("aria-pressed",j===i?"true":"false");});
+  if(audio.on||audio.pending){play(true);}
+}
+function play(restart){
+  if(audio.on&&!restart){audio.token++;if(audio.master)audio.master.gain.rampTo(0,0.3);
+    setTimeout(function(){stopAudio();},320);
+    $("state").textContent="정지됨";lpSet(false);return;}
+  audio.pending=true;lpSet(true);$("npMsg").textContent="";
+  $("state").textContent="합성 준비 중";
+  if(typeof Tone==="undefined"){audio.pending=false;lpSet(false);$("npMsg").textContent="소리 엔진(Tone.js)을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.";return;}
+  startAudio(A).then(function(){audio.pending=false;if(audio.on)$("state").textContent=A.P.name+" 화음 · "+A.score.bpm+" bpm · 층: "+
+    TYPES.filter(function(t){return A.score.layers[t];}).map(function(t){return PAL[t].layer+" "+Math.round(A.score.layers[t]*100)+"%";}).join(", ")+" · 실시간 합성 중";})
+   .catch(function(err){audio.pending=false;lpSet(false);
+     $("state").textContent="소리를 시작하지 못했습니다. 날짜를 다시 눌러 주세요.";console.error(err);
+     $("npMsg").textContent="소리를 시작하지 못했어요 ("+(err&&err.message?err.message:err)+"). 날짜를 다시 눌러 주세요.";});
+}
+
+/* 오른쪽 위 알약·LP: 고른 날짜와 그 날의 문장, 재생 중이면 LP가 돈다(켜질 때 서서히 빨라지고, 멈출 때 서서히 느려진다) */
+var lp={ang:0,w:0,goal:0,last:0};
+function lpSet(on){lp.goal=on?1:0;}
+(function lpLoop(now){
+  var dt=Math.min(0.05,(now-(lp.last||now))/1000);lp.last=now;
+  var target=lp.goal?200:0;                                   // 초당 200° ≈ 33⅓회전(분당 33회전 판)
+  lp.w+=(target-lp.w)*(1-Math.exp(-dt*(lp.goal?1.6:1.1)));
+  if(lp.w<0.05&&!lp.goal)lp.w=0;
+  lp.ang=(lp.ang+lp.w*dt)%360;
+  var d=document.getElementById("lpDisc");if(d)d.style.transform="rotate("+lp.ang.toFixed(2)+"deg)";
+  requestAnimationFrame(lpLoop);
+})(0);
+var npCur="";
+function setPill(date,text,type){
+  var pill=$("npPill");
+  if(type)pill.dataset.t=type;
+  var key=date+"|"+text;if(key===npCur)return;
+  var dateChanged=$("npDate").textContent!==date.replace("-",".");
+  function apply(){$("npDate").textContent=date.replace("-",".");$("npText").textContent=text;pill.classList.remove("swap");}
+  npCur=key;
+  if(!$("np").classList.contains("on")){apply();$("np").classList.add("on");return;}   // 처음에는 바로 채우고 서서히 나타난다
+  pill.classList.add("swap");setTimeout(apply,dateChanged?260:200);
+}
+
+var TYPE_CLASS={gold:"gold",steel:"steel",intuit:"intuit",low:"low"};   // 칸 색: 황금=주황, 강철=파랑, 직관=분홍, 저체력=청록
+var tipText={};
+function buildWeek(){
+  USER.nights.forEach(function(n,i){
+    var t=Saju.analyse(USER,n.date),b=document.createElement("button");b.type="button";
+    b.dataset.t=TYPE_CLASS[t.main];
+    b.title="";
+    b.innerHTML="<span class=\"dt\">"+n.date.replace("-",".")+"</span><span class=\"tip\"></span>";
+    var tip=b.querySelector(".tip"),want=false;
+    function fit(){tip.style.maxWidth=want?tip.scrollWidth+2+"px":"0px";}
+    function set(text){tip.textContent=text;if(want)fit();}
+    function open(){
+      want=true;b.classList.add("open");
+      set(tipText[n.date]||Saju.fallback(t).headline);                 // 먼저 기본 문장을 바로 보여 주고
+      if(!tipText[n.date]){fetch("/api/fortune",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:USER.id,date:n.date})})
+        .then(function(r){return r.json();}).then(function(F){if(F&&F.headline){tipText[n.date]=F.headline;set(F.headline);}}).catch(function(){});}   // GPT 문장이 오면 바꾼다
+      fit();
+    }
+    function close(){want=false;b.classList.remove("open");fit();}
+    b.addEventListener("pointerenter",open);b.addEventListener("pointerleave",close);
+    b.addEventListener("focus",open);b.addEventListener("blur",close);
+    b.setAttribute("aria-label",dayLabel(n.date)+", "+PAL[t.main].name+(t.mixed?" + "+PAL[t.mixed].name:""));
+    b.addEventListener("click",function(){
+      var same=(i===cur);
+      try{if(window.Tone){Tone.start();if(Tone.context.rawContext&&Tone.context.rawContext.resume)Tone.context.rawContext.resume();}}catch(e){}   // 누른 바로 그 순간에 소리를 깨워야 브라우저가 막지 않는다
+      select(i);                                   // 다른 날: 고르고(이미 재생 중이면 그 날 소리로 바꿔) 
+      if(same){play(false);}                       // 같은 날을 다시 누르면 재생/정지
+      else if(!(audio.on||audio.pending)){play(false);}   // 멈춰 있었다면 그 날의 소리를 시작
+    });
+    $("nights").appendChild(b);
+  });
+}
+
+// 카드 선택으로 돌아갈 때는 인트로를 건너뛰고 보던 카드로 바로 간다
+$("back").addEventListener("click",function(e){
+  e.preventDefault();
+  try{sessionStorage.setItem("__introReturn",JSON.stringify({deck:DATA?DATA.users.indexOf(USER):0}));}catch(err){}
+  document.body.classList.add("leaving");setTimeout(function(){location.href="/";},320);
+});
+
+fetch("/data/users.json").then(function(r){return r.json();}).then(function(D){
+  DATA=D;USER=D.users.filter(function(u){return u.id===USER_ID;})[0];
+  if(!USER){$("name").textContent="없는 사용자입니다";return;}
+  document.title=USER.name+" · 수면 사주";
+  $("name").textContent=USER.name;$("photo").src=({sinjiyu:"/she.png",kimyugyeom:"/him.png",kimyeonji:"/mom.png"})[USER.id]||"";$("photo").alt=USER.name+" 사진";$("intro").textContent=USER.intro;$("quote").textContent="“"+USER.quote+"”";
+  $("avgSleep").textContent=USER.avgSleep;$("avgWake").textContent=USER.avgWake;
+  buildWeek();
+  var want=new URLSearchParams(location.search).get("date")||D.defaultDate,idx=0;
+  USER.nights.forEach(function(n,i){if(n.date===want)idx=i;});
+  select(idx);
+  U.uCoreR.value=target.coreR;U.uCoreDen.value=target.coreDen;U.uOrbW.value=target.orbW;U.uOrbDen.value=target.orbDen;
+});
+
+/* ───────────── 7. 매 프레임: 소리 분석 → 천체 ───────────── */
+var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var clockT=0,last=performance.now(),tmp=new THREE.Vector3();
+// 스스로 움직이는 시점: 도는 속도가 바뀌고, 위아래로 기울었다 눕고, 살짝 옆으로 갸웃한다(드래그한 각도 위에 더해짐)
+var motion={t:0,pitch:0,roll:0,yawV:0};
+var OFF=[[120,-170],[80,130],[0,0]],rects=[];
+function band(vals,a,b){var s=0;for(var i=a;i<b;i++){s+=clamp((vals[i]+100)/100,0,1);}return s/(b-a);}
+function place(k,x,y,z,show){
+  var tag=$("t"+k),ln=$("l"+k);
+  if(!show||window.innerWidth<860){tag.style.opacity=0;ln.style.opacity=0;return;}
+  tmp.set(x,y,z);group.localToWorld(tmp);tmp.project(camera);
+  var sx=(tmp.x*0.5+0.5)*window.innerWidth,sy=(-tmp.y*0.5+0.5)*window.innerHeight;
+  var tw=tag.offsetWidth,thh=tag.offsetHeight,ox=OFF[k][0],oy=OFF[k][1];
+  if(k===2){var cx=sx-window.innerWidth/2,cy=sy-window.innerHeight/2,cl=Math.sqrt(cx*cx+cy*cy)||1;ox=cx/cl*70-(cx<0?tw:0);oy=cy/cl*70-(cy<0?thh:0);}
+  var tx=clamp(sx+ox,20,window.innerWidth-40-tw),ty=clamp(sy+oy,250,window.innerHeight-250-thh);
+  for(var j=0;j<rects.length;j++){var q=rects[j];if(tx<q[0]+q[2]+8&&tx+tw+8>q[0]&&ty<q[1]+q[3]+8&&ty+thh+8>q[1])ty=q[1]+q[3]+10;}
+  rects.push([tx,ty,tw,thh]);
+  tag.style.opacity=1;ln.style.opacity=1;tag.style.transform="translate("+tx.toFixed(1)+"px,"+ty.toFixed(1)+"px)";
+  ln.setAttribute("x1",sx);ln.setAttribute("y1",sy);ln.setAttribute("x2",tx+(sx>tx+tw/2?tw:0));ln.setAttribute("y2",ty+(sy>ty+thh/2?thh:0));
+}
+function frame(now){
+  var dt=Math.min(0.05,(now-last)/1000);last=now;
+  var tl=0,th=0,tv=0;
+  if(audio.on&&audio.fft){var vals=audio.fft.getValue();
+    var rl=band(vals,1,5),rh=band(vals,20,110),rv=band(vals,1,90);
+    audio.avgL+=(rl-audio.avgL)*0.03;audio.avgH+=(rh-audio.avgH)*0.03;
+    tl=clamp(0.4*clamp((rl-0.35)/0.35,0,1)+0.8*clamp((rl-audio.avgL)*7,0,1),0,1);
+    th=clamp(0.3*clamp((rh-0.08)/0.2,0,1)+clamp((rh-audio.avgH)*9,0,1),0,1);
+    tv=clamp((rv-0.1)/0.25,0,1);}
+  audio.low+=(tl-audio.low)*(tl>audio.low?0.35:0.06);audio.high+=(th-audio.high)*(th>audio.high?0.45:0.07);
+  audio.level+=(tv-audio.level)*0.12;audio.glitch*=0.94;
+  clockT+=dt*(reduce?0.25:1)*(0.75+0.9*audio.level);
+  U.uTime.value=clockT;U.uLow.value=audio.low;U.uHigh.value=audio.high;U.uLevel.value=audio.level;U.uGlitch.value=audio.glitch;
+  U.uCoreR.value+=(target.coreR-U.uCoreR.value)*0.05;U.uCoreDen.value+=(target.coreDen-U.uCoreDen.value)*0.05;
+  U.uOrbW.value+=(target.orbW-U.uOrbW.value)*0.05;U.uOrbDen.value+=(target.orbDen-U.uOrbDen.value)*0.05;
+  var mk=reduce?0.2:1;motion.t+=dt*mk*(1+0.8*audio.level);           // 알람이 울리면 더 빠르게
+  var mt=motion.t;
+  var yawV=(0.11+0.07*Math.sin(mt*0.07)+0.04*Math.sin(mt*0.19+2.0))*mk; // 빨라졌다 느려졌다 도는 속도
+  motion.yawV+=(yawV-motion.yawV)*Math.min(1,dt*2);
+  if(!view.drag)view.yaw+=dt*motion.yawV;
+  var tp=(0.28*Math.sin(mt*0.11)+0.1*Math.sin(mt*0.29+1.3))*mk;        // 위에서 내려다봤다가 옆에서 보는 각도로
+  var trl=(0.2*Math.sin(mt*0.09+0.6)+0.07*Math.sin(mt*0.23))*mk;        // 옆으로 갸웃
+  motion.pitch+=(tp-motion.pitch)*Math.min(1,dt*3);motion.roll+=(trl-motion.roll)*Math.min(1,dt*3);
+  if(Math.abs(view.zoomT-view.zoom)>0.0005){view.zoom+=(view.zoomT-view.zoom)*0.18;camera.position.z=view.base*view.zoom;U.uCam.value=view.base*view.zoom;
+    document.querySelector(".ui").classList.toggle("zoomed",view.zoom<0.82);}
+  group.rotation.set(clamp(view.pitch+motion.pitch,-0.25,1.5),view.yaw,motion.roll,"XYZ");group.updateMatrixWorld();
+  renderer.render(scene,camera);
+  $("mLow").style.transform="scaleX("+audio.low.toFixed(3)+")";$("mHigh").style.transform="scaleX("+audio.high.toFixed(3)+")";
+  rects.length=0;var R0=U.uCoreR.value,a1=2.2+clockT*0.03,a2=U.uWakeAng.value[0]+clockT*0.03;
+  place(0,0,R0*0.95,0,labelsOn);
+  place(1,2.45*Math.cos(a1),0,1.85*Math.sin(a1),labelsOn);
+  var gx=2.45*Math.cos(a2),gz=1.85*Math.sin(a2),gl=Math.sqrt(gx*gx+gz*gz);
+  place(2,gx+gx/gl*0.9,0,gz+gz/gl*0.9,labelsOn&&U.uWakeN.value>0);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -88,7 +88,11 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 .dk-btn{position:absolute;left:163px;top:821px;width:261px;height:58px;border-radius:29px;
   background:linear-gradient(to right,rgba(255,255,255,.2) 0%,rgba(193,200,223,.2) 50%,rgba(152,210,255,.2) 100%);
   box-shadow:inset -6px -6px 10px rgba(63,127,176,.45),inset 0 -2px 4px rgba(201,255,227,.4);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);display:block;cursor:pointer;pointer-events:auto;transition:background-color .25s ease,box-shadow .25s ease}
+.dk-btn:hover{background-color:rgba(255,255,255,.12)}
+.dk-btn:active{box-shadow:inset -3px -3px 6px rgba(63,127,176,.45),inset 0 -1px 2px rgba(201,255,227,.4)}
+.dk-btn:focus-visible{outline:2px solid rgba(255,255,255,.75);outline-offset:3px}
+body.leaving{transition:opacity .45s ease;opacity:0}
 .dk-content{position:absolute;left:0;top:0;width:600px;height:898px;display:block;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
 .deck-arrow{position:absolute;left:0;top:0;margin:0;padding:0;border:0;background:none;cursor:pointer;line-height:0;-webkit-tap-highlight-color:transparent;will-change:transform,opacity}
 .deck-arrow svg{display:block;width:100%;height:100%;overflow:visible;transition:transform .25s cubic-bezier(.22,1,.36,1)}
@@ -126,9 +130,9 @@ body{background:#fff url("intro-bg.svg") 0 0 / 100% 100% no-repeat;overflow:hidd
 <img class="welcome" id="welcome" src="intro-welcome.svg" alt="Sleep Fortune 로그인 성공!" role="status">
 <img class="mission" id="mission" src="intro-mission.svg" alt="Today's Mission" role="status">
 <div class="deck" id="deck" role="region" aria-roledescription="carousel" aria-label="오늘의 카드" aria-hidden="true">
-<div class="deck-slide"><div class="dk-glass"></div><div class="dk-btn"></div><img class="dk-content" src="cards/card1.svg" alt="카드 1 / 3" draggable="false"></div>
-<div class="deck-slide"><div class="dk-glass"></div><div class="dk-btn"></div><img class="dk-content" src="cards/card2.svg" alt="카드 2 / 3" draggable="false"></div>
-<div class="deck-slide"><div class="dk-glass"></div><div class="dk-btn"></div><img class="dk-content" src="cards/card3.svg" alt="카드 3 / 3" draggable="false"></div>
+<div class="deck-slide"><div class="dk-glass"></div><a class="dk-btn" href="/users/sinjiyu" aria-label="신지유님의 수면 운세 보기" tabindex="-1"></a><img class="dk-content" src="cards/card1.svg" alt="카드 1 / 3" draggable="false"></div>
+<div class="deck-slide"><div class="dk-glass"></div><a class="dk-btn" href="/users/kimyugyeom" aria-label="김유겸님의 수면 운세 보기" tabindex="-1"></a><img class="dk-content" src="cards/card2.svg" alt="카드 2 / 3" draggable="false"></div>
+<div class="deck-slide"><div class="dk-glass"></div><a class="dk-btn" href="/users/kimyeonji" aria-label="김연지님의 수면 운세 보기" tabindex="-1"></a><img class="dk-content" src="cards/card3.svg" alt="카드 3 / 3" draggable="false"></div>
 <button class="deck-arrow" id="deckPrev" type="button" aria-label="이전 카드"><svg viewBox="614 379 106 106" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="deckShL" x="614.372" y="379.447" width="105.511" height="105.511" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dx="4.62766" dy="3.70213"/><feGaussianBlur stdDeviation="4.62766"/><feComposite in2="hardAlpha" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/><feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/><feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/></filter></defs><g filter="url(#deckShL)"><circle cx="662.5" cy="428.5" r="43.5" fill="white" fill-opacity="0.1" shape-rendering="crispEdges"/></g><path transform="translate(1325 0) scale(-1 1)" d="M643.332 430.001H680.665M661.999 448.667L680.665 430.001L661.999 411.334" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg></button>
 <button class="deck-arrow" id="deckNext" type="button" aria-label="다음 카드"><svg viewBox="614 379 106 106" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><filter id="deckShR" x="614.372" y="379.447" width="105.511" height="105.511" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dx="4.62766" dy="3.70213"/><feGaussianBlur stdDeviation="4.62766"/><feComposite in2="hardAlpha" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.15 0"/><feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/><feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/></filter></defs><g filter="url(#deckShR)"><circle cx="662.5" cy="428.5" r="43.5" fill="white" fill-opacity="0.1" shape-rendering="crispEdges"/></g><path d="M643.332 430.001H680.665M661.999 448.667L680.665 430.001L661.999 411.334" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke="white"/></svg></button>
 </div>
@@ -762,6 +766,7 @@ function deckDraw(sc,D){
     var op=c*(1-deckEase(0.45,1,ad));                  // 넘기는 도중에는 두 장 모두 또렷하고, 화면 밖으로 갈수록 사라진다
     el.style.visibility=op>0.001?"visible":"hidden";
     for(var j=0;j<3;j++)el.children[j].style.opacity=op.toFixed(4);
+    var live=on&&i===deckTarget&&ad<0.5;el.children[1].style.pointerEvents=live?"auto":"none";el.children[1].tabIndex=live?0:-1;
     el.style.transform="translate3d("+(x0+d*CARD.gap*sc).toFixed(2)+"px,"+y0.toFixed(2)+"px,0) scale("+k.toFixed(5)+")";
   }
   // 화살표는 가운데 카드 옆에 머물고, 끝 카드에서는 그쪽 화살표가 서서히 사라진다
@@ -789,6 +794,15 @@ function deckGo(i){
   if(!deckRaf){deckLast=performance.now();deckRaf=requestAnimationFrame(deckStep);}
 }
 deckNext.addEventListener("click",function(){deckGo(deckTarget+1);});
+deckCards.forEach(function(el,i){
+  el.children[1].addEventListener("click",function(e){
+    e.preventDefault();var href=this.getAttribute("href");
+    try{sessionStorage.setItem("__introReturn",JSON.stringify({deck:i}));}catch(err){}   // 뒤로 오면 이 카드로 바로
+    document.body.classList.add("leaving");setTimeout(function(){location.href=href;},450);
+  });
+});
+// 뒤로가기로 이 페이지가 캐시에서 되살아나면 사라지던 화면을 다시 보이게
+addEventListener("pageshow",function(e){if(e.persisted)document.body.classList.remove("leaving");});
 deckPrev.addEventListener("click",function(){deckGo(deckTarget-1);});
 addEventListener("keydown",function(e){
   if(done().c<0.6)return;
@@ -986,6 +1000,8 @@ window.__lrSave=function(){
 };
 var LR=null;
 try{LR=JSON.parse(sessionStorage.getItem(LR_KEY)||"null");sessionStorage.removeItem(LR_KEY);}catch(e){}
+try{var RET=JSON.parse(sessionStorage.getItem("__introReturn")||"null");sessionStorage.removeItem("__introReturn");
+  if(RET&&!LR)LR={at:Date.now(),out:true,done:true,deck:RET.deck||0,scroll:0,checks:null};}catch(e){}
 if(LR&&Date.now()-LR.at<15000&&FIX_R===null&&FIX_O===null&&FIX_M===null){
   Promise.all([pNew,pText,pCard,buildCaches()]).then(function(){
     started=true;mark.style.display="none";cv.style.display="none";mark2.style.transition="none";mark2.classList.add("on");

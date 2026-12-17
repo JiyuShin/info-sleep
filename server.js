@@ -1,10 +1,17 @@
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const { getFortune } = require("./lib/fortune");
 
 const port = Number(process.env.PORT) || 3000;
 const root = __dirname;
 const publicDir = path.join(root, "public");
+const dataDir = path.join(root, "data");
+
+// 사용자 데이터(data/users.json)는 요청마다 다시 읽는다: 파일을 고치면 바로 반영
+function readUsers() {
+  return JSON.parse(fs.readFileSync(path.join(dataDir, "users.json"), "utf8"));
+}
 
 const contentTypes = {
   ".css": "text/css; charset=utf-8",
@@ -40,11 +47,23 @@ function scheduleReload(file) {
 }
 fs.watch(publicDir, { recursive: true }, (_event, file) => scheduleReload(file));
 fs.watch(path.join(root, "index.html"), () => scheduleReload("index.html"));
+fs.watch(path.join(dataDir, "users.json"), () => scheduleReload("data/users.json"));
 
 function getFilePath(urlPath) {
   if (urlPath === "/") return path.join(publicDir, "intro.html");
   if (urlPath === "/demo" || urlPath === "/demo/") {
     return path.join(root, "index.html");
+  }
+  if (urlPath === "/data/users.json") return path.join(dataDir, "users.json");
+  // /users/[id] → 사용자 페이지 하나를 같이 쓴다(없는 id는 404)
+  const userMatch = /^\/users\/([a-z0-9_-]+)\/?$/i.exec(urlPath);
+  if (userMatch) {
+    try {
+      if (readUsers().users.some((u) => u.id === userMatch[1])) return path.join(publicDir, "user.html");
+    } catch (error) {
+      console.error("users.json:", error.message);
+    }
+    return path.join(publicDir, "__missing__");
   }
 
   const relativePath = decodeURIComponent(urlPath).replace(/^\/+/, "");
@@ -67,6 +86,35 @@ const server = http.createServer((request, response) => {
     request.on("close", () => {
       clearInterval(ping);
       reloadClients.delete(response);
+    });
+    return;
+  }
+
+  // 오늘의 운세(GPT): POST /api/fortune {id, date}
+  if (url.pathname === "/api/fortune") {
+    if (request.method !== "POST") {
+      response.writeHead(405, { Allow: "POST" });
+      response.end();
+      return;
+    }
+    let raw = "";
+    request.on("data", (chunk) => {
+      raw += chunk;
+      if (raw.length > 10000) request.destroy();
+    });
+    request.on("end", async () => {
+      let status = 500;
+      let body = { error: "server error" };
+      try {
+        const { id, date } = JSON.parse(raw || "{}");
+        ({ status, body } = await getFortune(readUsers(), String(id || ""), String(date || "")));
+      } catch (error) {
+        console.error("[fortune]", error.message);
+        status = 400;
+        body = { error: "bad request" };
+      }
+      response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      response.end(JSON.stringify(body));
     });
     return;
   }
@@ -139,4 +187,5 @@ const server = http.createServer((request, response) => {
 server.listen(port, "0.0.0.0", () => {
   console.log(`Local: http://localhost:${port}`);
   console.log(`Demo:  http://localhost:${port}/demo`);
+  console.log(`Users: http://localhost:${port}/users/sinjiyu · /users/kimyugyeom · /users/kimyeonji`);
 });
