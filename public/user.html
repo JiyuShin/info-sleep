@@ -117,8 +117,10 @@ body.cam-open .ui,body.cam-open .np,body.cam-open .tag,body.cam-open svg#leaders
 .cb-h{width:80%;margin:0;font-size:calc(44 * var(--s));line-height:1.3;font-weight:600;letter-spacing:-.01em;word-break:keep-all;text-wrap:balance}
 .cb-p{margin:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;pointer-events:auto;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent;padding-right:calc(8 * var(--s));font-size:calc(20.5 * var(--s));line-height:1.46;word-break:keep-all;white-space:pre-line}
 .cb-dl{position:absolute;border:0;padding:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto;transition:background .2s,transform .2s}
-.cb-dl:hover{background:rgba(255,255,255,.18);transform:scale(1.06)}
+.cb-vo{background:rgba(255,255,255,.3)!important;display:flex;align-items:center;justify-content:center}.cb-vo.off .w1,.cb-vo.off .w2{display:none}.cb-vo.off .x{display:inline!important}
+.cb-dl:hover{background:rgba(255,255,255,.2);transform:scale(1.06)}
 .cb-dl:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cb-c.lf{justify-content:flex-start;padding-left:calc(34 * var(--s));box-sizing:border-box}
 .cb-c{position:absolute;display:flex;align-items:center;justify-content:center;height:calc(65 * var(--s));font-size:calc(19.5 * var(--s));font-weight:600;white-space:nowrap}
 .cam-veil2{position:absolute;inset:0;background:linear-gradient(180deg,rgba(56,56,56,.4),rgba(56,56,56,.8));-webkit-backdrop-filter:blur(30px);backdrop-filter:blur(30px);opacity:0;transition:opacity .6s ease;pointer-events:none}
 .cam-veil2.on{opacity:1}
@@ -135,7 +137,7 @@ body.cam-open .ui,body.cam-open .np,body.cam-open .tag,body.cam-open svg#leaders
 .cam-flash{position:absolute;inset:0;background:#fff;opacity:0}
 .cam-glare{position:absolute;top:-20%;bottom:-20%;left:-60%;width:50%;transform:translateX(0) skewX(-18deg);opacity:0;
   background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.08) 22%,rgba(255,255,255,.42) 50%,rgba(255,255,255,.08) 78%,rgba(255,255,255,0))}   /* 구멍 안은 투명해서 screen 혼합·블러를 쓰면 안 보인다 → 보통 합성 */
-.cam-card.sweep .cam-glare{animation:camglare 1.05s cubic-bezier(.35,.1,.45,1) 3}
+.cam-card.shot .cam-glare{animation:camglare 1.05s cubic-bezier(.35,.1,.45,1) .3s 4 backwards}   /* 찍자마자(플래시 직후) 시작: 타이머가 아니라 CSS가 직접 시작해 밀리지 않는다 */
 @keyframes camglare{0%{transform:translateX(0) skewX(-18deg);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateX(330%) skewX(-18deg);opacity:0}}
 .cam-card.shot .cam-flash{animation:camflash .7s ease-out}
 @keyframes camflash{0%{opacity:.85}100%{opacity:0}}
@@ -280,9 +282,10 @@ body.leaving .np{opacity:0;transition:opacity .35s ease}
 <div class="cam-layer" id="camLayer" aria-hidden="true"><div class="cam-veil" id="camVeil"></div><div class="cam-veil2" id="camVeil2"></div><div class="cam-flip" id="camFlip"><div class="cam-card" id="camCard"><img id="camImg" src="/user-camera.svg" alt="카메라" draggable="false"><img class="c-text" src="/user-camera-text.svg" alt="" draggable="false"><img class="c-logo" src="/user-camera-logo.svg" alt="" draggable="false"><div class="cam-hole"><div class="cam-flash"></div><div class="cam-glare"></div></div><button class="cam-shutter" id="camShutter" type="button" aria-label="천체 찍기"></button></div><div class="cam-back" id="camBack" role="img" aria-label="오늘의 수면 운세"><img class="cb-logo" src="/user-logo.svg" alt="" draggable="false">
 <img class="cb-art" id="cbArtA" alt="" draggable="false"><img class="cb-art" id="cbArtB" alt="" draggable="false"><canvas class="cb-cv" id="cbArtC" width="1828" height="1844"></canvas><img class="cb-wt" src="/user-wait-title.svg" alt="" draggable="false">
 <div class="cb-flow"><h3 class="cb-h" id="cbH"></h3><p class="cb-p" id="cbP"></p></div>
+<button class="cb-dl cb-vo" id="cbVo" type="button" aria-label="운세 읽어주기 켜기/끄기" style="left:calc(650 * var(--s));top:calc(70 * var(--s));width:calc(75 * var(--s));height:calc(75 * var(--s))"><svg viewBox="0 0 24 24" width="56%" height="56%" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="#fff" fill-opacity=".85"/><path class="w1" d="M15.5 9a4 4 0 010 6"/><path class="w2" d="M18 6.5a7.5 7.5 0 010 11"/><path class="x" d="M15.5 9.5l5 5M20.5 9.5l-5 5" style="display:none"/></svg></button>
 <button class="cb-dl" id="cbDl" type="button" aria-label="운세 카드 이미지로 저장" style="left:calc(735 * var(--s));top:calc(70 * var(--s));width:calc(75 * var(--s));height:calc(75 * var(--s))"></button>
-<div class="cb-c" id="cbColor" style="left:calc(83 * var(--s));top:calc(628 * var(--s));width:calc(215 * var(--s))"></div>
-<div class="cb-c" id="cbTime" style="left:calc(83 * var(--s));top:calc(708 * var(--s));width:calc(397 * var(--s))"></div>
+<div id="cbColor" class="cb-c lf" style="left:calc(83 * var(--s));top:calc(628 * var(--s));width:calc(215 * var(--s))"></div>
+<div id="cbTime" class="cb-c lf" style="left:calc(83 * var(--s));top:calc(708 * var(--s));width:calc(397 * var(--s))"></div>
 <div class="cb-c" id="cbT1" style="left:calc(499 * var(--s));top:calc(628 * var(--s));width:calc(215 * var(--s))"></div>
 <div class="cb-c" id="cbT2" style="left:calc(499 * var(--s));top:calc(708 * var(--s));width:calc(215 * var(--s))"></div></div></div></div>
 
@@ -1068,6 +1071,7 @@ requestAnimationFrame(frame);
 (function(){var b=document.getElementById("camBtn"),L=document.getElementById("camLayer");
   var V=document.getElementById("camVeil"),I=document.getElementById("camImg"),C=document.getElementById("camCard");
   var F=document.getElementById("camFlip"),V2=document.getElementById("camVeil2"),tm=[],flipped=false;
+  var PW={c:215,t:397};
   function fill(){   // 지금 보고 있는 밤의 운세·행운의 시간/색·유형 비율을 카드 뒤쪽에 채운다
     var D=window.__camData;if(!D||!D.F)return;var f=D.F,a=D.A,Sj=window.Saju;
     function $(i){return document.getElementById(i);}
@@ -1076,6 +1080,11 @@ requestAnimationFrame(frame);
     $("cbP").textContent=sen.slice(0,2).join(" ")+(sen.length>2?"\n\n"+sen.slice(2).join(" "):"");
     $("cbColor").textContent="행운의 색 · "+(f.lucky_color||"");
     $("cbTime").textContent="행운의 시간 · "+(f.lucky_time||"").replace("~","-");
+    // 알약 폭을 글자 양에 맞춰 늘린다: 좌우 여백 34, 두 알약의 글자는 같은 x에서 시작(왼쪽 정렬)
+    var mc=document.createElement("canvas").getContext("2d");mc.font="600 19.5px "+getComputedStyle($("camBack")).fontFamily;
+    function pw(t){return Math.max(170,Math.min(400,Math.ceil(mc.measureText(t).width)+68));}
+    PW.c=pw($("cbColor").textContent);PW.t=pw($("cbTime").textContent);
+    $("cbColor").style.width="calc("+PW.c+" * var(--s))";$("cbTime").style.width="calc("+PW.t+" * var(--s))";
     if(a&&Sj){var ts=Sj.TYPES.slice().sort(function(x,y){return a.ratios[y]-a.ratios[x];});
       $("cbT1").textContent=Sj.PAL[ts[0]].name+" "+Math.round(a.ratios[ts[0]]*100)+"%";
       $("cbT2").textContent=Sj.PAL[ts[1]].name+" "+Math.round(a.ratios[ts[1]]*100)+"%";}
@@ -1088,6 +1097,9 @@ requestAnimationFrame(frame);
         var j=document.createElement("canvas");j.width=1770;j.height=1180;var sh=shift||{s:1,x:0,y:0,r:0},jc=j.getContext("2d");jc.translate(885+sh.x,590+sh.y);jc.rotate(sh.r||0);jc.scale(sh.s,sh.s);jc.drawImage(art,-885,-590,1770,1180);   // 원래 배경도 3:2
         var svg=t.replace(/xlink:href="data:image\/jpeg;base64,[^"]+"/,'xlink:href="'+j.toDataURL("image/jpeg",0.9)+'"')
           .replace(/<svg width="914" height="922"/,'<svg width="'+914*K+'" height="'+922*K+'"');
+        svg=svg.replace('<rect x="83" y="708" width="397"','<rect x="83" y="708" width="'+PW.t+'"').replace('<rect x="83" y="628" width="215"','<rect x="83" y="628" width="'+PW.c+'"')
+          .replace('x1="83" y1="740.5" x2="480"','x1="83" y1="740.5" x2="'+(83+PW.t)+'"').replace('x1="83" y1="660.5" x2="298"','x1="83" y1="660.5" x2="'+(83+PW.c)+'"')
+          .replace('<filter id="filter1_iiiiiii_206_8960" x="-9" y="616" width="569"','<filter id="filter1_iiiiiii_206_8960" x="-9" y="616" width="'+(PW.t+172)+'"').replace('<filter id="filter2_iiiiiii_206_8960" x="-9" y="536" width="387"','<filter id="filter2_iiiiiii_206_8960" x="-9" y="536" width="'+(PW.c+172)+'"');
         if(notitle){var ln=svg.split("\n");ln.splice(6,1315);svg=ln.join("\n");}   // 카드 위쪽의 원래 제목(7~1321번째 줄: 로고와 십자수 글자)을 뺀다
         if(noicon)svg=svg.replace(/<rect x="735" y="70"[^>]*\/>\n?<path d="M788 113V119[^>]*\/>\n?/,"");
         if(nochips)svg=svg.replace(/<g filter="url\(#filter[1-4]_[a-z]+_206_8960\)">\s*<rect[^>]*\/>\s*<\/g>/g,"");   // 기다리는 동안엔 빈 알약(ui pillar)도 보이면 안 된다
@@ -1124,16 +1136,37 @@ requestAnimationFrame(frame);
         for(;fs>=13;fs-=0.5){c.font="400 "+fs+"px "+fam;lines=wrap(c,$("cbP"),708);if(lines.length*fs*1.46<=room)break;}
         lines.forEach(function(l,i){c.fillText(l,84,top+fs*1.46*i+fs*1.12);});
         c.font="600 19.5px "+fam;c.textAlign="center";c.textBaseline="middle";
-        [["cbColor",83,628,215],["cbTime",83,708,397],["cbT1",499,628,215],["cbT2",499,708,215]].forEach(function(k){c.fillText($(k[0]),k[1]+k[3]/2,k[2]+33,k[3]-24);});
+        c.textAlign="left";[["cbColor",83,628,PW.c],["cbTime",83,708,PW.t]].forEach(function(k){c.fillText($(k[0]),k[1]+34,k[2]+33,k[3]-40);});
+        c.textAlign="center";[["cbT1",499,628,215],["cbT2",499,708,215]].forEach(function(k){c.fillText($(k[0]),k[1]+k[3]/2,k[2]+33,k[3]-24);});
         cv.toBlob(function(b){var a=document.createElement("a"),D=window.__camData,nm=D&&D.A?D.A.user.name+"_"+D.A.n.date:"fortune";
           a.href=URL.createObjectURL(b);a.download="수면운세_"+nm+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);},"image/png");
     });
   }
   document.getElementById("cbDl").addEventListener("click",savePng);
 
+  /* ───── 운세 읽어주기: 서버(/api/tts)가 만든 여자 목소리 mp3를 카드가 나타날 때 재생한다 ───── */
+  var VO={a:null,tok:0,off:false},voBtn=document.getElementById("cbVo");
+  function voStop(){VO.tok++;if(VO.a){try{VO.a.pause();}catch(e){}VO.a=null;}}
+  function voLoad(A){
+    var t=++VO.tok,p=fetch("/api/tts",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id:A.user.id,date:A.n.date})})
+      .then(function(r){if(!r.ok)throw new Error("tts "+r.status);return r.json();})
+      .then(function(j){if(t!==VO.tok)return null;var a=new Audio(j.url);a.preload="auto";return a;})
+      .catch(function(e){console.warn("[읽어주기]",e.message);return null;});
+    VO.p=p;VO.pt=t;
+  }
+  function voPlay(){
+    var t=VO.pt;if(VO.off||!VO.p)return;
+    VO.p.then(function(a){if(!a||t!==VO.tok||VO.off)return;VO.a=a;a.currentTime=0;var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){console.warn("[읽어주기]",e.message);});});
+  }
+  voBtn.addEventListener("click",function(){
+    if(VO.off){VO.off=false;voBtn.classList.remove("off");if(VO.a){VO.a.currentTime=0;VO.a.play().catch(function(){});}else voPlay();}
+    else{VO.off=true;voBtn.classList.add("off");if(VO.a)VO.a.pause();}
+  });
+  window.__voStop=voStop;
+
   /* ───── 재주조: 찍은 천체를 GPT 이미지 편집으로 원하는 스타일로 다시 그려 카드 배경 이미지를 바꾼다 ───── */
   var flipDone=Promise.resolve(),RC={},rcTok=0,cap={},backEl=document.getElementById("camBack");
-  window.__camGrab=function(kind,cv){var o=document.createElement("canvas");o.width=cv.width;o.height=cv.height;o.getContext("2d").drawImage(cv,0,0);cap[kind]=o;};
+  window.__camGrab=function(kind,cv){var k=Math.min(1,1800/cv.width),o=document.createElement("canvas");o.width=Math.round(cv.width*k);o.height=Math.round(cv.height*k);o.getContext("2d").drawImage(cv,0,0,o.width,o.height);cap[kind]=o;};   // 큰 화면(레티나)에서 통째로 복사하면 멈칫하므로 1800px로 줄여 복사
   function compose(){   // 배경(flow) 위에 천체(sky)를 겹쳐 3:2로 가운데를 잘라낸다
     var W=1536,Hh=1024,cv=document.createElement("canvas");cv.width=W;cv.height=Hh;var c=cv.getContext("2d");
     c.fillStyle="#070b1f";c.fillRect(0,0,W,Hh);
@@ -1161,7 +1194,7 @@ requestAnimationFrame(frame);
         return blurred(cv,Sj.PAL[main].color).then(function(u){return {url:u,failed:true};});});
   }
   function startRecast(){
-    var D=window.__camData;if(!D||!D.A)return;var A=D.A,k=A.user.id+"_"+A.n.date,tok=++artTok;rcTok=tok;
+    var D=window.__camData;if(!D||!D.A)return;var A=D.A,k=A.user.id+"_"+A.n.date,tok=++artTok;rcTok=tok;voLoad(A);flipDone.then(voPlay);
     var cv=compose(),finalApplied=false;
     backEl.classList.add("loading","waiting");
     // 기다리는 동안: 캡처를 흐리게 깐 카드 (칩·다운로드 아이콘 없이)
@@ -1182,15 +1215,14 @@ requestAnimationFrame(frame);
         cv.style.display="block";["cbArtA","cbArtB"].forEach(function(k){var e=document.getElementById(k);e.style.transition="none";e.classList.remove("on");});});},1800);});});});
   }
   function later(f,ms){tm.push(setTimeout(f,ms));}
-  function reset(){tm.forEach(clearTimeout);tm=[];flipped=false;artTok++;backEl.classList.remove("loading","waiting");var cvx=document.getElementById("cbArtC");cvx.style.display="none";["cbArtA","cbArtB"].forEach(function(k){document.getElementById(k).style.transition="";});document.getElementById("cbArtA").classList.remove("on");document.getElementById("cbArtB").classList.remove("on");C.classList.remove("shot","sweep");F.classList.remove("flipped");V2.classList.remove("on");hole();}
+  function reset(){voStop();VO.p=null;VO.off=false;voBtn.classList.remove("off");tm.forEach(clearTimeout);tm=[];flipped=false;artTok++;backEl.classList.remove("loading","waiting");var cvx=document.getElementById("cbArtC");cvx.style.display="none";["cbArtA","cbArtB"].forEach(function(k){document.getElementById(k).style.transition="";});document.getElementById("cbArtA").classList.remove("on");document.getElementById("cbArtB").classList.remove("on");C.classList.remove("shot","sweep");F.classList.remove("flipped");V2.classList.remove("on");hole();}
   // 찍기 → (그 프레임의 천체를 복사해 재주조 시작) → 반짝임(glare)이 세 번 → 카드가 빙그르르 돌며 오늘의 운세 카드로 바뀐다
   document.getElementById("camShutter").addEventListener("click",function(){
     fill();C.classList.add("shot");cap={};window.__camWant=true;flipDone=new Promise(function(r){later(r,6700);});
     var t0=performance.now();(function wait(){
       if((cap.flow&&cap.sky)||performance.now()-t0>1500){window.__camWant=false;window.__camFrozen=true;startRecast();}
       else requestAnimationFrame(wait);})();
-    later(function(){C.classList.add("sweep");},1200);later(function(){C.classList.remove("sweep");},4400);   // 카드가 뒤집히기 전에 반드시 끝낸다
-    later(function(){V2.classList.add("on");},4300);
+        later(function(){V2.classList.add("on");},4300);
     later(function(){F.classList.add("flipped");},4700);
     later(function(){flipped=true;V.style.clipPath="none";},5200);
   });

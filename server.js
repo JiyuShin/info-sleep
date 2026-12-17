@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 const { getFortune } = require("./lib/fortune");
 const { recast } = require("./lib/recast");
+const { tts } = require("./lib/tts");
 
 const port = Number(process.env.PORT) || 3000;
 const root = __dirname;
@@ -47,7 +48,7 @@ function scheduleReload(file) {
   }, 120);
 }
 fs.watch(publicDir, { recursive: true }, (_event, file) => {
-  if (file && /^(recast([\\/]|$)|public$)/.test(file)) return;   // 재주조 결과 저장은 새로고침 사유가 아니다
+  if (file && /^((recast|tts)([\\/]|$)|public$)/.test(file)) return;   // 재주조 결과 저장은 새로고침 사유가 아니다
   scheduleReload(file);
 });
 fs.watch(path.join(root, "index.html"), () => scheduleReload("index.html"));
@@ -114,6 +115,35 @@ const server = http.createServer((request, response) => {
         ({ status, body } = await getFortune(readUsers(), String(id || ""), String(date || "")));
       } catch (error) {
         console.error("[fortune]", error.message);
+        status = 400;
+        body = { error: "bad request" };
+      }
+      response.writeHead(status, { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+      response.end(JSON.stringify(body));
+    });
+    return;
+  }
+
+  // 운세 읽어주기(OpenAI 음성): POST /api/tts {id, date} → {url}
+  if (url.pathname === "/api/tts") {
+    if (request.method !== "POST") {
+      response.writeHead(405, { Allow: "POST" });
+      response.end();
+      return;
+    }
+    let raw = "";
+    request.on("data", (chunk) => {
+      raw += chunk;
+      if (raw.length > 10000) request.destroy();
+    });
+    request.on("end", async () => {
+      let status = 500;
+      let body = { error: "server error" };
+      try {
+        const { id, date } = JSON.parse(raw || "{}");
+        ({ status, body } = await tts(readUsers(), { id: String(id || ""), date: String(date || "") }));
+      } catch (error) {
+        console.error("[tts]", error.message);
         status = 400;
         body = { error: "bad request" };
       }
