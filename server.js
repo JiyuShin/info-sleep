@@ -30,6 +30,8 @@ const contentTypes = {
 };
 
 // ── 자동 새로고침: public/ 안 파일(또는 /demo의 index.html)이 바뀌면 열린 페이지가 알아서 다시 불러온다 ──
+// 자동 새로고침은 개발(yarn dev)에서만. 배포(Railway, NODE_ENV=production)에서는 끈다
+const DEV = !(process.env.RAILWAY_ENVIRONMENT || process.env.RAILWAY_ENVIRONMENT_NAME || process.env.NODE_ENV === "production");
 const reloadClients = new Set();
 const LIVE_RELOAD_SNIPPET = `<script>
 (function(){var es=new EventSource("/__livereload"),lost=false;
@@ -47,12 +49,14 @@ function scheduleReload(file) {
     for (const client of reloadClients) client.write("data: reload\n\n");
   }, 120);
 }
-fs.watch(publicDir, { recursive: true }, (_event, file) => {
-  if (file && /^((recast|tts)([\\/]|$)|public$)/.test(file)) return;   // 재주조 결과 저장은 새로고침 사유가 아니다
-  scheduleReload(file);
-});
-fs.watch(path.join(root, "index.html"), () => scheduleReload("index.html"));
-fs.watch(path.join(dataDir, "users.json"), () => scheduleReload("data/users.json"));
+if (DEV) {
+  fs.watch(publicDir, { recursive: true }, (_event, file) => {
+    if (file && /^((recast|tts)([\\/]|$)|public$)/.test(file)) return;   // 재주조 결과 저장은 새로고침 사유가 아니다
+    scheduleReload(file);
+  });
+  fs.watch(path.join(root, "index.html"), () => scheduleReload("index.html"));
+  fs.watch(path.join(dataDir, "users.json"), () => scheduleReload("data/users.json"));
+}
 
 function getFilePath(urlPath) {
   if (urlPath === "/") return path.join(publicDir, "intro.html");
@@ -211,7 +215,7 @@ const server = http.createServer((request, response) => {
           response.end("Read error");
           return;
         }
-        const withReload = html.includes("</body>")
+        const withReload = !DEV ? html : html.includes("</body>")
           ? html.replace("</body>", `${LIVE_RELOAD_SNIPPET}\n</body>`)
           : html + LIVE_RELOAD_SNIPPET;
         response.writeHead(200, headers);
